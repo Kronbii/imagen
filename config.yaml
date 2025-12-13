@@ -58,3 +58,17 @@ preprocess:
     target: 0.95
     scope: "per_group_per_set"
 
+# Target preprocessing configuration (Stage 3)
+targets:
+  enabled: true
+  output_dir: "targets"
+  workers: 1
+  colorspace: "linear_srgb"
+  normalization:
+    percentile: 99
+    target: 0.95
+  downscale:
+    enabled: false
+    max_dim: 2048
+    resample: "lanczos"
+
