@@ -63,6 +63,30 @@ python -m preprocess.cli \
     --verbose
 ```
 
+### Enable/Disable Lens Correction
+
+Enable lens correction (overrides config):
+
+```bash
+python -m preprocess.cli \
+    --input ingestion_metadata.json \
+    --out preprocessed-data/ \
+    --config config.yaml \
+    --lens-correction
+```
+
+Disable lens correction (overrides config):
+
+```bash
+python -m preprocess.cli \
+    --input ingestion_metadata.json \
+    --out preprocessed-data/ \
+    --config config.yaml \
+    --no-lens-correction
+```
+
+If neither flag is specified, the value from `config.yaml` is used.
+
 ## Configuration
 
 Edit `config.yaml` to configure preprocessing:
@@ -151,6 +175,52 @@ pip install lensfunpy
 
 Note: `lensfunpy` is not available on Windows. The preprocessing will continue without lens correction if unavailable.
 
+## Verifying Lens Correction
+
+### Quick Verification
+
+Check if lens correction is set up correctly:
+
+```bash
+python -m preprocess.cli --verify-lensfun
+```
+
+This will verify:
+- lensfunpy is installed and available
+- Lensfun database is accessible
+- Sample cameras can be found in the database
+
+### During Processing
+
+When running preprocessing with `--verbose`, you'll see messages like:
+
+```
+✓ Applied distortion correction to DSC02488.ARW
+✓ Applied TCA correction to DSC02488.ARW
+✓ Applied vignetting correction to DSC02488.ARW
+```
+
+If lens correction is **not** working, you'll see warnings like:
+
+```
+WARNING - Lens not found in database for DSC02488.ARW: Sony FE 24-70mm (focal: 35.0mm)
+WARNING - Missing camera make/model. Cannot apply lens correction.
+WARNING - Missing focal length. Cannot apply lens correction.
+```
+
+### Check Manifest Files
+
+After processing, check the manifest files for lens correction status:
+
+```bash
+cat preprocessed-data/DSC02488/manifest.json | grep -A 20 "lens_correction"
+```
+
+Look for:
+- `"correction_applied": true` - Lens correction was applied
+- `"corrections": ["distortion", "tca", "vignetting"]` - Which corrections were applied
+- `"warnings"` - Any issues encountered
+
 ## Lensfun Troubleshooting
 
 ### Missing Lens Profiles
@@ -184,12 +254,31 @@ The lensfun database is typically installed system-wide and automatically detect
 ### Extracting Camera/Lens Metadata
 
 For lens correction to work, the preprocessing needs:
-- Camera make/model (from EXIF)
-- Lens make/model (from EXIF)
-- Focal length (from EXIF)
-- Aperture (from EXIF)
+- Camera make/model (extracted from RAW file metadata)
+- Lens make/model (extracted from RAW file metadata)
+- Focal length (extracted from RAW file metadata)
+- Aperture (extracted from RAW file metadata or EXIF)
 
-If this metadata is missing from EXIF, lens correction will be skipped with a warning.
+If this metadata is missing from the RAW file, lens correction will be skipped with a warning.
+
+### Common Issues
+
+1. **"lensfunpy not available"**
+   - Install: `pip install lensfunpy`
+   - Note: Not available on Windows
+
+2. **"Cannot access lensfun database"**
+   - Install system lensfun database (see above)
+   - Database must be installed system-wide
+
+3. **"Camera not found in lensfun database"**
+   - Your camera model might not be in the database
+   - Check database version: `lensfun-update-data` (if available)
+
+4. **"Lens not found in database"**
+   - Your lens might not be in the database
+   - Lens correction requires exact lens make/model match
+   - Generic lenses or very new lenses might not be available
 
 ## Cross-Platform Notes
 
@@ -288,3 +377,10 @@ Root output directory contains `manifest.json` with:
 - Process smaller batches of groups
 - Ensure sufficient RAM for image processing
 
+### Why Lensfun Can Produce Invalid Values
+
+In some cases, Lensfun’s chromatic aberration (TCA) and vignetting corrections can generate invalid pixel values (e.g. extreme intensities, NaNs, or large clipped regions), most commonly near image edges. This is not a bug in the preprocessing code, but a limitation of certain lens profiles in the Lensfun database.
+
+Lensfun relies on parametric correction models calibrated from real-world measurements. For some lenses—especially zoom lenses, edge-heavy corrections, or newer sensor/lens combinations—the available calibration data can be sparse or extrapolated beyond its reliable range. When this happens, vignetting gain or TCA shift functions may become unstable near the image boundaries, producing non-physical values.
+
+To ensure stability and ML suitability, the preprocessing module automatically detects excessive invalid pixels during correction. If a threshold is exceeded, TCA and/or vignetting correction is safely skipped while keeping distortion correction (which is generally stable). This behavior is intentional, logged in the manifest, and preserves deterministic, artifact-free outputs.

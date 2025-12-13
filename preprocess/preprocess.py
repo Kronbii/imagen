@@ -202,9 +202,26 @@ def process_group_set(
         result = process_single_raw(raw_path, raw_metadata, config)
         
         if result["success"] and result["image"] is not None:
+            # Check for invalid values before normalization
+            if np.any(~np.isfinite(result["image"])):
+                logger.warning(
+                    f"Found invalid values (NaN/inf) in image for {raw_path.name} before normalization. "
+                    "Replacing with 0."
+                )
+                result["image"] = np.nan_to_num(result["image"], nan=0.0, posinf=1.0, neginf=0.0)
+            
             # Apply normalization if enabled
             if norm_enabled:
                 result["image"] = result["image"] * scale
+                # Check for invalid values after normalization
+                if np.any(~np.isfinite(result["image"])):
+                    logger.warning(
+                        f"Found invalid values after normalization for {raw_path.name}. "
+                        "Replacing with clamped values."
+                    )
+                    result["image"] = np.nan_to_num(result["image"], nan=0.0, posinf=1.0, neginf=0.0)
+                # Clamp to [0, 1] after normalization (normalization can push values > 1.0)
+                result["image"] = np.clip(result["image"], 0.0, 1.0)
             
             # Write PNG immediately
             frame_name = f"frame_{frame_idx:03d}.png"
@@ -238,6 +255,16 @@ def process_group_set(
         f"Group {group_id}, set {set_name}: "
         f"processed={set_result['num_processed']}, failed={set_result['num_failed']}"
     )
+    
+    # Show progress in console for each set
+    try:
+        progress = logging.getLogger("progress")
+        if set_result['num_failed'] > 0:
+            progress.warning(f"  {group_id}/{set_name}: {set_result['num_processed']} processed, {set_result['num_failed']} failed")
+        else:
+            progress.info(f"  {group_id}/{set_name}: {set_result['num_processed']} processed")
+    except:
+        pass
     
     return set_result
 
@@ -386,10 +413,37 @@ def preprocess_from_json(
     # Write global manifest
     write_global_manifest(output_root_path, global_data)
     
+    # Log summary to file
     logger.info(
         f"Preprocessing complete: "
         f"groups={global_data['num_groups']}, "
         f"processed={global_data['num_processed']}, "
         f"failed={global_data['num_failed']}"
     )
+    
+    # Show summary in console
+    try:
+        progress = logging.getLogger("progress")
+        progress.info(f"\nSummary:")
+        progress.info(f"  Groups processed: {global_data['num_groups']}")
+        progress.info(f"  Images processed: {global_data['num_processed']}")
+        progress.info(f"  Images failed: {global_data['num_failed']}")
+        
+        if global_data["errors"]:
+            logger.error(f"Preprocessing completed with {len(global_data['errors'])} errors.")
+            progress.warning(f"  ⚠️  {len(global_data['errors'])} errors occurred (see log file for details)")
+        elif global_data["warnings"]:
+            logger.warning(f"Preprocessing completed with {len(global_data['warnings'])} warnings.")
+            progress.warning(f"  ⚠️  {len(global_data['warnings'])} warnings (see log file for details)")
+        else:
+            logger.info("Preprocessing completed successfully with no errors or warnings.")
+            progress.info("  ✅ No errors or warnings")
+    except:
+        # If progress logger doesn't exist, just use regular logger
+        if global_data["errors"]:
+            logger.error(f"Preprocessing completed with {len(global_data['errors'])} errors.")
+        elif global_data["warnings"]:
+            logger.warning(f"Preprocessing completed with {len(global_data['warnings'])} warnings.")
+        else:
+            logger.info("Preprocessing completed successfully with no errors or warnings.")
 

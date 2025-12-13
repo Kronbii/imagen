@@ -39,11 +39,20 @@ def write_png(
         if not CV2_AVAILABLE:
             raise ImportError("OpenCV (cv2) is required for PNG writing. Install with: pip install opencv-python")
         
+        # Check for invalid values and clean them up
+        if np.any(~np.isfinite(image)):
+            logger.warning(
+                f"Found invalid values (NaN/inf) in image before writing {output_path.name}. "
+                "Replacing with 0."
+            )
+            image = np.nan_to_num(image, nan=0.0, posinf=1.0, neginf=0.0)
+        
         # Clamp to [0, 1]
         image_clamped = np.clip(image, 0.0, 1.0)
         
         # Convert to uint16: [0, 1] -> [0, 65535]
-        image_uint16 = (image_clamped * 65535.0).astype(np.uint16)
+        # Use np.nan_to_num to handle any remaining edge cases
+        image_uint16 = (np.nan_to_num(image_clamped, nan=0.0, posinf=1.0, neginf=0.0) * 65535.0).astype(np.uint16)
         
         # Ensure output directory exists
         output_path.parent.mkdir(parents=True, exist_ok=True)
