@@ -1,32 +1,5 @@
-# Flambient Fusion Model - Dependencies
-
-# Core PyTorch
-torch>=2.0.0
-torchvision>=0.15.0
-
-# Image processing
-opencv-python>=4.8.0
-Pillow>=10.0.0
-numpy>=1.24.0
-rawpy>=0.20.0  # For RAW file processing
-exifread>=3.0.0  # For EXIF metadata extraction
-
-# Configuration
-PyYAML>=6.0
-
-# Logging and visualization
-tensorboard>=2.14.0
-wandb>=0.15.0  # Optional: for Weights & Biases logging
-
-# Perceptual loss (optional, for LPIPS)
-lpips>=0.1.4  # Optional: pip install lpips
-
-# Progress bars and utilities
-tqdm>=4.65.0
-
-# Type hints (dev)
-typing-extensions>=4.5.0
-
-# Testing
-pytest>=7.4.0
-pytest-cov>=4.1.0
+rawpy
+numpy
+imageio
+pyyaml
+lensfunpy; platform_system != "Windows"
