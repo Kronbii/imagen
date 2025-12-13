@@ -4,3 +4,5 @@ opencv-python
 pyyaml
 lensfunpy; platform_system != "Windows"
 pillow
+torch
+torchvision
