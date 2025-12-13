@@ -1,5 +1,5 @@
 rawpy
 numpy
-imageio
+opencv-python
 pyyaml
 lensfunpy; platform_system != "Windows"

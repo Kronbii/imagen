@@ -1,0 +1,97 @@
+================================================================================
+Dataset Ingestion Debug Log - Columbus
+================================================================================
+Generated: 2025-12-13 10:33:00
+
+
+Final: DSC02488.JPG
+  Time: 2025-11-12 15:31:32
+  Candidate RAWs: 13
+  Ambient detected: True
+  Ambient EV values: [0.0, -3.0, -6.0, 3.0, 6.0]
+  Ambient stack: 5 files
+  Flash stack: 8 files
+
+Final: DSC02516.JPG
+  Time: 2025-11-12 15:45:38
+  Candidate RAWs: 47
+  Ambient detected: True
+  Ambient EV values: [-6.0, -3.0, 3.0, 0.0, 6.0]
+  Ambient stack: 5 files
+  Flash stack: 42 files
+
+Final: DSC02554.JPG
+  Time: 2025-11-12 15:57:51
+  Candidate RAWs: 26
+  Ambient detected: True
+  Ambient EV values: [0.0, -6.0, -3.0, 3.0, 6.0]
+  Ambient stack: 5 files
+  Flash stack: 21 files
+
+Final: DSC02566.JPG
+  Time: 2025-11-12 16:05:36
+  Candidate RAWs: 5
+  Ambient detected: True
+  Ambient EV values: [3.0, 6.0, -3.0, 0.0, -6.0]
+  Ambient stack: 5 files
+  Flash stack: 0 files
+
+Final: DSC02606.JPG
+  Time: 2025-11-12 16:23:09
+  Candidate RAWs: 26
+  Ambient detected: True
+  Ambient EV values: [-3.0, -6.0, 3.0, 0.0, 6.0]
+  Ambient stack: 5 files
+  Flash stack: 21 files
+
+Final: DSC02632.JPG
+  Time: 2025-11-12 16:35:14
+  Candidate RAWs: 15
+  Ambient detected: True
+  Ambient EV values: [-6.0, -3.0, 0.0, 3.0, 6.0]
+  Ambient stack: 5 files
+  Flash stack: 10 files
+
+Final: DSC02652.JPG
+  Time: 2025-11-12 16:46:59
+  Candidate RAWs: 9
+  Ambient detected: True
+  Ambient EV values: [-6.0, 0.0, -3.0, 3.0, 6.0]
+  Ambient stack: 5 files
+  Flash stack: 4 files
+
+Final: DSC02667.JPG
+  Time: 2025-11-12 16:56:37
+  Candidate RAWs: 13
+  Ambient detected: True
+  Ambient EV values: [-6.0, 0.0, -3.0, 3.0, 6.0]
+  Ambient stack: 5 files
+  Flash stack: 8 files
+
+Final: DSC02673.JPG
+  Time: 2025-11-12 17:05:35
+  Candidate RAWs: 11
+  Ambient detected: True
+  Ambient EV values: [0.0, -3.0, -6.0, 3.0, 6.0]
+  Ambient stack: 5 files
+  Flash stack: 6 files
+
+Final: DSC02685.JPG
+  Time: 2025-11-12 17:14:22
+  Candidate RAWs: 5
+  Ambient detected: True
+  Ambient EV values: [-6.0, -3.0, 0.0, 3.0, 6.0]
+  Ambient stack: 5 files
+  Flash stack: 0 files
+
+================================================================================
+SUMMARY
+================================================================================
+Total finals: 10
+Total RAWs processed: 170
+Ambient brackets detected: 10
+Ignored RAWs: 0
+
+================================================================================
+END OF DEBUG LOG
+================================================================================

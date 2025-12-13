@@ -42,3 +42,19 @@ verbose: false
 # Dry run mode (don't write output file)
 dry_run: false
 
+# Preprocessing configuration
+preprocess:
+  enabled: true
+  output_dir: "preprocessed-data"
+  workers: 1  # 1 = sequential (memory-efficient), >1 = parallel (uses more memory)
+  colorspace: "linear_srgb"
+  wb:
+    mode: "camera"
+  lensfun:
+    enabled: true
+  exposure_norm:
+    enabled: true
+    percentile: 99
+    target: 0.95
+    scope: "per_group_per_set"
+
