@@ -25,11 +25,11 @@
   {
     "final_jpg": "DSC02516.JPG",
     "ambient_stack": [
-      "DSC02490.ARW",
-      "DSC02491.ARW",
-      "DSC02493.ARW",
-      "DSC02492.ARW",
-      "DSC02494.ARW"
+      "DSC02513.ARW",
+      "DSC02514.ARW",
+      "DSC02515.ARW",
+      "DSC02516.ARW",
+      "DSC02517.ARW"
     ],
     "flash_stack": [
       "DSC02495.ARW",
@@ -40,70 +40,64 @@
       "DSC02500.ARW",
       "DSC02501.ARW",
       "DSC02502.ARW",
-      "DSC02503.ARW",
-      "DSC02505.ARW",
-      "DSC02504.ARW",
-      "DSC02506.ARW",
-      "DSC02507.ARW",
-      "DSC02510.ARW",
-      "DSC02509.ARW",
-      "DSC02508.ARW",
-      "DSC02511.ARW",
-      "DSC02512.ARW",
-      "DSC02513.ARW",
-      "DSC02514.ARW",
-      "DSC02515.ARW",
-      "DSC02516.ARW",
-      "DSC02517.ARW",
-      "DSC02518.ARW",
-      "DSC02520.ARW",
-      "DSC02519.ARW",
-      "DSC02521.ARW",
-      "DSC02522.ARW",
       "DSC02523.ARW",
       "DSC02524.ARW",
       "DSC02525.ARW",
-      "DSC02526.ARW",
-      "DSC02528.ARW",
-      "DSC02529.ARW",
-      "DSC02527.ARW",
-      "DSC02530.ARW",
-      "DSC02531.ARW",
+      "DSC02526.ARW"
+    ],
+    "lights_on_stack": [
       "DSC02534.ARW",
       "DSC02532.ARW",
       "DSC02533.ARW",
       "DSC02535.ARW",
-      "DSC02536.ARW"
+      "DSC02536.ARW",
+      "DSC02528.ARW",
+      "DSC02529.ARW",
+      "DSC02527.ARW",
+      "DSC02530.ARW",
+      "DSC02531.ARW"
     ],
-    "lights_on_stack": [],
     "ignored_raws": [],
-    "listing": "Columbus"
+    "listing": "Columbus",
+    "ambient_stack_2": [
+      "DSC02518.ARW",
+      "DSC02520.ARW",
+      "DSC02519.ARW",
+      "DSC02521.ARW",
+      "DSC02522.ARW"
+    ],
+    "ambient_stack_3": [
+      "DSC02503.ARW",
+      "DSC02505.ARW",
+      "DSC02504.ARW",
+      "DSC02506.ARW",
+      "DSC02507.ARW"
+    ],
+    "ambient_stack_4": [
+      "DSC02510.ARW",
+      "DSC02509.ARW",
+      "DSC02508.ARW",
+      "DSC02511.ARW",
+      "DSC02512.ARW"
+    ],
+    "ambient_stack_5": [
+      "DSC02490.ARW",
+      "DSC02491.ARW",
+      "DSC02493.ARW",
+      "DSC02492.ARW",
+      "DSC02494.ARW"
+    ]
   },
   {
     "final_jpg": "DSC02554.JPG",
     "ambient_stack": [
-      "DSC02539.ARW",
-      "DSC02537.ARW",
-      "DSC02538.ARW",
-      "DSC02540.ARW",
-      "DSC02541.ARW"
-    ],
-    "flash_stack": [
-      "DSC02542.ARW",
-      "DSC02544.ARW",
-      "DSC02543.ARW",
-      "DSC02545.ARW",
-      "DSC02546.ARW",
-      "DSC02548.ARW",
-      "DSC02549.ARW",
-      "DSC02547.ARW",
-      "DSC02550.ARW",
-      "DSC02551.ARW",
       "DSC02552.ARW",
       "DSC02554.ARW",
       "DSC02553.ARW",
       "DSC02555.ARW",
-      "DSC02556.ARW",
+      "DSC02556.ARW"
+    ],
+    "flash_stack": [
       "DSC02557.ARW",
       "DSC02558.ARW",
       "DSC02559.ARW",
@@ -111,9 +105,29 @@
       "DSC02561.ARW",
       "DSC02562.ARW"
     ],
-    "lights_on_stack": [],
+    "lights_on_stack": [
+      "DSC02539.ARW",
+      "DSC02537.ARW",
+      "DSC02538.ARW",
+      "DSC02540.ARW",
+      "DSC02541.ARW"
+    ],
     "ignored_raws": [],
-    "listing": "Columbus"
+    "listing": "Columbus",
+    "ambient_stack_2": [
+      "DSC02548.ARW",
+      "DSC02549.ARW",
+      "DSC02547.ARW",
+      "DSC02550.ARW",
+      "DSC02551.ARW"
+    ],
+    "ambient_stack_3": [
+      "DSC02542.ARW",
+      "DSC02544.ARW",
+      "DSC02543.ARW",
+      "DSC02545.ARW",
+      "DSC02546.ARW"
+    ]
   },
   {
     "final_jpg": "DSC02566.JPG",
@@ -132,28 +146,13 @@
   {
     "final_jpg": "DSC02606.JPG",
     "ambient_stack": [
-      "DSC02594.ARW",
-      "DSC02593.ARW",
-      "DSC02596.ARW",
-      "DSC02595.ARW",
-      "DSC02597.ARW"
-    ],
-    "flash_stack": [
-      "DSC02599.ARW",
-      "DSC02598.ARW",
-      "DSC02600.ARW",
-      "DSC02601.ARW",
-      "DSC02602.ARW",
-      "DSC02604.ARW",
-      "DSC02605.ARW",
-      "DSC02603.ARW",
-      "DSC02606.ARW",
-      "DSC02607.ARW",
       "DSC02608.ARW",
       "DSC02609.ARW",
       "DSC02610.ARW",
       "DSC02611.ARW",
-      "DSC02612.ARW",
+      "DSC02612.ARW"
+    ],
+    "flash_stack": [
       "DSC02613.ARW",
       "DSC02614.ARW",
       "DSC02615.ARW",
@@ -161,34 +160,52 @@
       "DSC02617.ARW",
       "DSC02618.ARW"
     ],
-    "lights_on_stack": [],
+    "lights_on_stack": [
+      "DSC02604.ARW",
+      "DSC02605.ARW",
+      "DSC02603.ARW",
+      "DSC02606.ARW",
+      "DSC02607.ARW",
+      "DSC02599.ARW",
+      "DSC02598.ARW",
+      "DSC02600.ARW",
+      "DSC02601.ARW",
+      "DSC02602.ARW",
+      "DSC02594.ARW",
+      "DSC02593.ARW",
+      "DSC02596.ARW",
+      "DSC02595.ARW",
+      "DSC02597.ARW"
+    ],
     "ignored_raws": [],
     "listing": "Columbus"
   },
   {
     "final_jpg": "DSC02632.JPG",
     "ambient_stack": [
-      "DSC02629.ARW",
-      "DSC02630.ARW",
-      "DSC02631.ARW",
-      "DSC02632.ARW",
-      "DSC02633.ARW"
-    ],
-    "flash_stack": [
-      "DSC02634.ARW",
-      "DSC02635.ARW",
-      "DSC02636.ARW",
-      "DSC02637.ARW",
-      "DSC02638.ARW",
       "DSC02641.ARW",
       "DSC02639.ARW",
       "DSC02640.ARW",
       "DSC02643.ARW",
       "DSC02642.ARW"
     ],
+    "flash_stack": [
+      "DSC02634.ARW",
+      "DSC02635.ARW",
+      "DSC02636.ARW",
+      "DSC02637.ARW",
+      "DSC02638.ARW"
+    ],
     "lights_on_stack": [],
     "ignored_raws": [],
-    "listing": "Columbus"
+    "listing": "Columbus",
+    "ambient_stack_2": [
+      "DSC02629.ARW",
+      "DSC02630.ARW",
+      "DSC02631.ARW",
+      "DSC02632.ARW",
+      "DSC02633.ARW"
+    ]
   },
   {
     "final_jpg": "DSC02652.JPG",
@@ -219,28 +236,23 @@
       "DSC02662.ARW"
     ],
     "flash_stack": [
-      "DSC02663.ARW",
-      "DSC02664.ARW",
-      "DSC02665.ARW",
-      "DSC02666.ARW",
-      "DSC02667.ARW",
       "DSC02668.ARW",
       "DSC02669.ARW",
       "DSC02670.ARW"
     ],
-    "lights_on_stack": [],
+    "lights_on_stack": [
+      "DSC02663.ARW",
+      "DSC02664.ARW",
+      "DSC02665.ARW",
+      "DSC02666.ARW",
+      "DSC02667.ARW"
+    ],
     "ignored_raws": [],
     "listing": "Columbus"
   },
   {
     "final_jpg": "DSC02673.JPG",
-    "ambient_stack": [
-      "DSC02673.ARW",
-      "DSC02672.ARW",
-      "DSC02671.ARW",
-      "DSC02674.ARW",
-      "DSC02675.ARW"
-    ],
+    "ambient_stack": [],
     "flash_stack": [
       "DSC02676.ARW",
       "DSC02677.ARW",
@@ -249,21 +261,27 @@
       "DSC02680.ARW",
       "DSC02681.ARW"
     ],
-    "lights_on_stack": [],
+    "lights_on_stack": [
+      "DSC02673.ARW",
+      "DSC02672.ARW",
+      "DSC02671.ARW",
+      "DSC02674.ARW",
+      "DSC02675.ARW"
+    ],
     "ignored_raws": [],
     "listing": "Columbus"
   },
   {
     "final_jpg": "DSC02685.JPG",
-    "ambient_stack": [
+    "ambient_stack": [],
+    "flash_stack": [],
+    "lights_on_stack": [
       "DSC02682.ARW",
       "DSC02683.ARW",
       "DSC02684.ARW",
       "DSC02685.ARW",
       "DSC02686.ARW"
     ],
-    "flash_stack": [],
-    "lights_on_stack": [],
     "ignored_raws": [],
     "listing": "Columbus"
   }

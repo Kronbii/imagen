@@ -342,7 +342,18 @@ def preprocess_from_json(
     
     # Load and transform ingest JSON
     ingest_data = load_ingest_json(input_json)
-    groups = transform_ingest_to_groups(ingest_data)
+    
+    # Try to find metadata JSON file (same directory, same name with _metadata suffix)
+    metadata_json_path = input_json.parent / (input_json.stem + "_metadata.json")
+    if not metadata_json_path.exists():
+        # Try alternative location
+        metadata_json_path = input_json.parent / "ingestion_metadata.json"
+    
+    groups = transform_ingest_to_groups(
+        ingest_data, 
+        metadata_json_path if metadata_json_path.exists() else None,
+        config
+    )
     
     logger.info(f"Loaded {len(groups)} groups from ingest JSON")
     

@@ -1,7 +1,7 @@
 """
 Ambient bracket detector module.
 
-Detects exactly one ambient bracket (5 RAWs with specific EV values) per final.
+Detects all ambient brackets (5 RAWs with specific EV values) per final.
 """
 
 from pathlib import Path
@@ -53,48 +53,82 @@ class AmbientDetector:
         self.expected_ev_values = sorted(expected_ev_values)
         logger.debug(f"Initialized AmbientDetector with EV values: {self.expected_ev_values}")
     
-    def detect_ambient_bracket(
+    def detect_ambient_brackets(
         self, final_with_raws: FinalWithRaws
-    ) -> Optional[AmbientBracket]:
+    ) -> List[AmbientBracket]:
         """
-        Detect ambient bracket in assigned RAWs.
+        Detect ALL ambient brackets in assigned RAWs.
         
-        Finds exactly one ambient bracket:
+        Finds all valid ambient brackets:
         - Exactly 5 RAWs
         - Same ISO
         - Same aperture
         - ExposureCompensation values exactly match expected_ev_values
         - Shutter speeds may vary (they typically change for EV compensation)
         
+        Brackets are non-overlapping (once a bracket is found, those RAWs are excluded
+        from further searches).
+        
         Args:
             final_with_raws: FinalWithRaws object with assigned RAWs
             
         Returns:
-            AmbientBracket if found, None otherwise
+            List of AmbientBracket objects (empty if none found)
         """
         if len(final_with_raws.assigned_raws) < 5:
             logger.debug(
                 f"Not enough RAWs for ambient bracket in {final_with_raws.final_path.name}: "
                 f"{len(final_with_raws.assigned_raws)} < 5"
             )
-            return None
+            return []
         
-        # Try to find a valid bracket starting from each position
+        brackets = []
+        used_indices = set()
+        
+        # Try to find all valid brackets
         for start_idx in range(len(final_with_raws.assigned_raws) - 4):
-            candidate_raws = final_with_raws.assigned_raws[start_idx : start_idx + 5]
+            # Skip if any of these indices are already used
+            if any(i in used_indices for i in range(start_idx, start_idx + 5)):
+                continue
             
+            candidate_raws = final_with_raws.assigned_raws[start_idx : start_idx + 5]
             bracket = self._check_candidate_bracket(candidate_raws)
+            
             if bracket is not None:
+                brackets.append(bracket)
+                # Mark these indices as used
+                for i in range(start_idx, start_idx + 5):
+                    used_indices.add(i)
                 logger.info(
-                    f"Found ambient bracket for {final_with_raws.final_path.name}: "
+                    f"Found ambient bracket {len(brackets)} for {final_with_raws.final_path.name}: "
                     f"EVs={bracket.ev_values}"
                 )
-                return bracket
         
-        logger.debug(
-            f"No ambient bracket found for {final_with_raws.final_path.name}"
-        )
-        return None
+        if brackets:
+            logger.info(
+                f"Found {len(brackets)} ambient bracket(s) for {final_with_raws.final_path.name}"
+            )
+        else:
+            logger.debug(
+                f"No ambient bracket found for {final_with_raws.final_path.name}"
+            )
+        
+        return brackets
+    
+    def detect_ambient_bracket(
+        self, final_with_raws: FinalWithRaws
+    ) -> Optional[AmbientBracket]:
+        """
+        Detect first ambient bracket (backward compatibility).
+        
+        Args:
+            final_with_raws: FinalWithRaws object with assigned RAWs
+            
+        Returns:
+            First AmbientBracket if found, None otherwise
+        """
+        brackets = self.detect_ambient_brackets(final_with_raws)
+        return brackets[0] if brackets else None
     
     def _check_candidate_bracket(
         self, candidate_raws: List[Tuple[Path, RawExifData]]

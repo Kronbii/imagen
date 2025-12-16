@@ -318,3 +318,8 @@ secrets.yaml
 *.pdb
 
 Columbus/
+preprocessed-data/
+preprocessed/
+preprocessed-test/
+target-data/
+*milestone*.pdf

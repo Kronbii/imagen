@@ -16,6 +16,7 @@ from ingest.scanner import FileScanner
 from ingest.exif_reader import ExifReader, RawExifData, JpgExifData
 from ingest.grouper import Grouper
 from ingest.detector import AmbientDetector
+from ingest.bracket_analyzer import BracketAnalyzer
 from ingest.writer import OutputWriter
 
 
@@ -150,16 +151,30 @@ def main() -> int:
         # Combine ignored RAWs
         all_ignored_raws = ignored_raws_exif + ignored_raws_windows
         
-        # Detect ambient brackets
+        # Detect all ambient brackets
         ambient_detector = AmbientDetector(expected_ev_values=config.ambient_ev_values)
-        ambient_brackets = {}
+        all_brackets = {}
         
         for final_with_raws in grouped_finals:
-            ambient_bracket = ambient_detector.detect_ambient_bracket(final_with_raws)
-            if ambient_bracket is not None:
-                ambient_brackets[final_with_raws.final_path] = ambient_bracket
+            brackets = ambient_detector.detect_ambient_brackets(final_with_raws)
+            if brackets:
+                all_brackets[final_with_raws.final_path] = brackets
         
-        logger.info(f"Detected {len(ambient_brackets)} ambient brackets")
+        total_brackets = sum(len(brackets) for brackets in all_brackets.values())
+        logger.info(f"Detected {total_brackets} ambient bracket(s) across {len(all_brackets)} finals")
+        
+        # Analyze brackets to determine lights ON/OFF
+        bracket_analyzer = BracketAnalyzer()
+        bracket_analyses = {}
+        
+        for final_path, brackets in all_brackets.items():
+            analyses = bracket_analyzer.analyze_brackets(brackets)
+            bracket_analyses[final_path] = analyses
+            logger.info(
+                f"Analyzed {len(analyses)} bracket(s) for {final_path.name}: "
+                f"{sum(1 for a in analyses if a.lights_state == 'lights_off')} lights_off, "
+                f"{sum(1 for a in analyses if a.lights_state == 'lights_on')} lights_on"
+            )
         
         # Write output
         writer = OutputWriter()
@@ -168,7 +183,7 @@ def main() -> int:
             metadata_path=config.metadata_path,
             debug_path=config.debug_path,
             grouped_finals=grouped_finals,
-            ambient_brackets=ambient_brackets,
+            bracket_analyses=bracket_analyses,
             all_ignored_raws=all_ignored_raws,
             listing_name=config.listing_folder_name,
             dry_run=config.dry_run,
