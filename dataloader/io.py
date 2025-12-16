@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Optional, Tuple
 import numpy as np
 import torch
+import torch.nn.functional as F
 
 try:
     from PIL import Image
@@ -74,13 +75,20 @@ def load_png_to_tensor(
                 f"Image shape mismatch: expected {expected_shape}, got {(height, width)} for {png_path}"
             )
     
-    # Convert to float32 and normalize to [0, 1]
-    img_float = img_array.astype(np.float32) / 65535.0
+    # Convert to float32 and normalize to [0, 1] in one step to minimize memory
+    # Use in-place operations where possible
+    img_float = (img_array.astype(np.float32, copy=False) / 65535.0)
+    
+    # Delete uint16 array immediately to free memory
+    del img_array
     
     # Convert to channel-first (C, H, W)
     img_channel_first = np.transpose(img_float, (2, 0, 1))
     
-    # Convert to PyTorch tensor
+    # Delete intermediate array
+    del img_float
+    
+    # Convert to PyTorch tensor (this creates a view if possible, otherwise a copy)
     tensor = torch.from_numpy(img_channel_first)
     
     return tensor
@@ -89,7 +97,8 @@ def load_png_to_tensor(
 def load_set_images(
     set_dir: Path,
     group_id: str,
-    set_name: str
+    set_name: str,
+    target_size: Optional[Tuple[int, int]] = None
 ) -> torch.Tensor:
     """
     Load all PNG images from a set directory.
@@ -98,6 +107,9 @@ def load_set_images(
         set_dir: Directory containing PNG files for the set
         group_id: Group identifier (for error messages)
         set_name: Set name (for error messages)
+        target_size: Optional (H, W) tuple to resize images to during loading.
+                     If None, uses original dimensions. Resizing during loading
+                     is more memory-efficient than loading then resizing.
         
     Returns:
         Tensor of shape (N, C, H, W) where N is number of images
@@ -116,29 +128,60 @@ def load_set_images(
         # Return empty tensor - shape will be determined from target image
         return torch.empty((0, 3, 0, 0), dtype=torch.float32)
     
-    # Load first image to get dimensions
-    first_tensor = load_png_to_tensor(png_files[0])
-    _, height, width = first_tensor.shape
+    # Determine output dimensions
+    num_images = len(png_files)
     
-    # Load all images
-    tensors = []
-    for png_file in png_files:
+    if target_size is not None:
+        output_height, output_width = target_size
+    else:
+        # Load first image to get dimensions
+        first_tensor = load_png_to_tensor(png_files[0])
+        _, output_height, output_width = first_tensor.shape
+    
+    if num_images == 0:
+        return torch.empty((0, 3, output_height, output_width), dtype=torch.float32)
+    
+    # Pre-allocate output tensor to avoid intermediate list and reduce memory pressure
+    output_tensor = torch.empty((num_images, 3, output_height, output_width), dtype=torch.float32)
+    
+    # Load and resize images one at a time, writing directly to pre-allocated tensor
+    for i, png_file in enumerate(png_files):
         try:
-            tensor = load_png_to_tensor(png_file, expected_shape=(height, width))
-            tensors.append(tensor)
+            tensor = load_png_to_tensor(png_file)
+            _, h, w = tensor.shape
+            
+            # Resize if needed
+            if target_size is not None and (h != output_height or w != output_width):
+                tensor = tensor.unsqueeze(0)  # (1, C, H, W)
+                tensor = F.interpolate(
+                    tensor,
+                    size=(output_height, output_width),
+                    mode='bilinear',
+                    align_corners=False
+                )
+                tensor = tensor.squeeze(0)  # (C, H, W)
+            elif target_size is None and (h != output_height or w != output_width):
+                raise ValueError(
+                    f"Image {png_file} has shape ({h}, {w}) but expected ({output_height}, {output_width})"
+                )
+            
+            # Write directly to pre-allocated tensor
+            output_tensor[i] = tensor
+            # Explicitly delete to help GC free memory immediately
+            del tensor
+            # Force garbage collection for large images
+            if i % 5 == 0:  # Every 5 images, trigger GC
+                import gc
+                gc.collect()
         except Exception as e:
             raise RuntimeError(
                 f"Failed to load {png_file} for group {group_id}, set {set_name}: {e}"
             )
     
-    if not tensors:
-        return torch.empty((0, 3, height, width), dtype=torch.float32)
-    
-    # Stack into (N, C, H, W) tensor
-    stacked = torch.stack(tensors, dim=0)
+    stacked = output_tensor
     
     logger.debug(
-        f"Loaded {len(tensors)} images from {set_dir} for group {group_id}: "
+        f"Loaded {num_images} images from {set_dir} for group {group_id}: "
         f"shape={stacked.shape}"
     )
     

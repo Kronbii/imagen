@@ -106,19 +106,25 @@ class MultiSetDataset(Dataset):
         target_tensor = load_png_to_tensor(target_path)
         _, height, width = target_tensor.shape
         
-        # Load sets
+        # Load sets - resize during loading for memory efficiency
         set_names = get_set_names()
         set_tensors = {}
         
         for set_name in set_names:
             set_dir = group_input_dir / set_name
-            set_tensor = load_set_images(set_dir, group_id, set_name)
+            # Pass target_size to resize during loading (memory-efficient)
+            set_tensor = load_set_images(
+                set_dir, 
+                group_id, 
+                set_name,
+                target_size=(height, width)
+            )
             
             # If empty tensor, create properly shaped empty tensor with target dimensions
             if set_tensor.shape[0] == 0:
                 set_tensor = torch.empty((0, 3, height, width), dtype=torch.float32)
             else:
-                # Validate that set dimensions match target dimensions
+                # Validate channel count and dimensions
                 _, c, h, w = set_tensor.shape
                 if c != 3:
                     raise ValueError(
@@ -126,9 +132,10 @@ class MultiSetDataset(Dataset):
                         f"expected 3, got {c}"
                     )
                 if h != height or w != width:
+                    # This should not happen if resize worked correctly
                     raise ValueError(
-                        f"Shape mismatch in {set_name} for group {group_id}: "
-                        f"set has ({h}, {w}), target has ({height}, {width})"
+                        f"Unexpected shape mismatch in {set_name} for group {group_id}: "
+                        f"got ({h}, {w}), expected ({height}, {width})"
                     )
             
             set_tensors[set_name] = set_tensor
