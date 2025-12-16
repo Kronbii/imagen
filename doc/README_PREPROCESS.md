@@ -196,8 +196,7 @@ When running preprocessing with `--verbose`, you'll see messages like:
 
 ```
 ✓ Applied distortion correction to DSC02488.ARW
-✓ Applied TCA correction to DSC02488.ARW
-✓ Applied vignetting correction to DSC02488.ARW
+✓ Applied TCA and vignetting correction to DSC02488.ARW
 ```
 
 If lens correction is **not** working, you'll see warnings like:
@@ -207,6 +206,28 @@ WARNING - Lens not found in database for DSC02488.ARW: Sony FE 24-70mm (focal: 3
 WARNING - Missing camera make/model. Cannot apply lens correction.
 WARNING - Missing focal length. Cannot apply lens correction.
 ```
+
+### Understanding TCA/Vignetting Warnings
+
+You may see warnings like:
+
+```
+WARNING - Found 1234 invalid values (0.15%) after TCA/vignetting correction for DSC02488.ARW
+WARNING - Replaced 1234 invalid values (0.15%) after TCA/vignetting correction
+```
+
+**These warnings are normal and expected.** Lens correction transformations can produce values slightly outside the valid range (e.g., -0.001 or 1.001) at image edges. The pipeline automatically:
+
+1. Detects invalid values (NaN, infinity, or out-of-range)
+2. Replaces them with pre-correction values
+3. Warns if more than 0.1% of pixels were replaced
+
+**When to worry:**
+- **< 1% invalid values**: Normal, safe to ignore
+- **1-5% invalid values**: Acceptable, minor edge artifacts
+- **> 5% invalid values**: Pipeline automatically skips TCA/vignetting correction and only applies distortion correction
+
+See the main [README.md](../README.md) for more details.
 
 ### Check Manifest Files
 
@@ -219,7 +240,7 @@ cat preprocessed-data/DSC02488/manifest.json | grep -A 20 "lens_correction"
 Look for:
 - `"correction_applied": true` - Lens correction was applied
 - `"corrections": ["distortion", "tca", "vignetting"]` - Which corrections were applied
-- `"warnings"` - Any issues encountered
+- `"warnings"` - Any issues encountered (TCA/vignetting warnings are normal)
 
 ## Lensfun Troubleshooting
 
