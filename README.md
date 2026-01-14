@@ -52,8 +52,10 @@ python ingest.py --config config.yaml --verbose
 **What it does:**
 - Decodes RAW files to linear RGB
 - Applies lens correction (distortion, chromatic aberration, vignetting)
-- Normalizes exposure across images
+- Normalizes exposure across images (for ML stability - optional)
 - Saves as 16-bit PNG files
+
+**Note:** Normalization is available for inputs (Stage 2) but NOT for targets (Stage 3). Targets preserve exact artistic values.
 
 **Input:** Ingestion index JSON + RAW files  
 **Output:** `preprocessed-data/` directory with organized PNG files
@@ -74,9 +76,11 @@ python -m preprocess.cli \
 ### Stage 3: Target Preprocessing (`targets/`)
 **What it does:**
 - Loads final JPEG images
-- Converts to linear RGB color space
-- Normalizes exposure
+- Converts to linear RGB color space (removes encoding gamma, preserves artistic edits)
+- **No normalization applied** - preserves exact artistic values in fixed display-referred scale
 - Saves as 16-bit PNG files
+
+**Important:** Targets are NOT normalized. Per-image percentile normalization alters absolute brightness and is unsuitable for final artistic ground truth. Targets represent the exact desired output appearance.
 
 **Input:** Ingestion index JSON + final JPEG files  
 **Output:** `target-data/` directory with target PNG files
@@ -279,13 +283,12 @@ preprocess:
     target: 0.95
 
 # Target preprocessing
+# NOTE: Normalization is NOT applied to targets - they preserve exact artistic values
 targets:
   enabled: true
   output_dir: "target-data"
   workers: 1
-  normalization:
-    percentile: 99
-    target: 0.95
+  # Normalization disabled - targets preserve exact artistic values in fixed display-referred scale
 ```
 
 ---

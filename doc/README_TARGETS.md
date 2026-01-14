@@ -7,11 +7,13 @@ Stage 3 converts final human-edited JPEGs into linear ML targets. This stage is 
 ## Purpose
 
 - Load final edited JPEG images
-- Remove encoding gamma (NOT artistic edits)
-- Convert to linear RGB
-- Normalize to consistent numeric scale for ML stability
+- Remove encoding gamma (NOT artistic edits - preserves all artistic adjustments)
+- Convert to linear RGB (representation change only, preserves artistic values)
+- **NO normalization applied** - preserves exact artistic values in fixed display-referred scale
 - Optionally downscale for training efficiency
 - Output deterministic 16-bit linear PNGs suitable as ML targets
+
+**Critical:** Per-image percentile normalization is **NOT** applied to targets. Normalization alters absolute brightness and is unsuitable for final artistic ground truth. Targets are preserved in a fixed display-referred scale to maintain artistic intent. The goal is to ensure targets represent the exact desired output appearance, not a renormalized version.
 
 ## Usage
 
@@ -57,9 +59,9 @@ targets:
   output_dir: "targets"
   workers: 1
   colorspace: "linear_srgb"
-  normalization:
-    percentile: 99
-    target: 0.95
+  # Normalization is NOT applied to targets - they preserve exact artistic values
+  # Per-image percentile normalization alters absolute brightness and is unsuitable
+  # for final artistic ground truth. Targets are preserved in fixed display-referred scale.
   downscale:
     enabled: false
     max_dim: 2048
@@ -72,8 +74,7 @@ targets:
 - `output_dir`: Output directory name
 - `workers`: Number of parallel workers (1 = sequential)
 - `colorspace`: Target colorspace (currently only "linear_srgb")
-- `normalization.percentile`: Percentile for robust normalization (default: 99)
-- `normalization.target`: Target value for percentile (default: 0.95)
+- **Normalization is NOT available for targets** - they preserve exact artistic values
 - `downscale.enabled`: Enable downscaling (default: false)
 - `downscale.max_dim`: Maximum dimension for longest side (default: 2048)
 - `downscale.resample`: Resampling method ("lanczos" or "area", default: "lanczos")
@@ -91,11 +92,14 @@ For each final edited JPEG:
    - Invert encoding gamma (sRGB EOTF)
    - Convert to linear RGB
    - Does NOT undo artistic edits, tone curves, or contrast
+   - Only changes representation (display-referred → scene-referred), preserves artistic values
 
-3. **Normalize** (`normalize.py`)
-   - Robust percentile-based scaling (p99 → 0.95)
-   - Clamp to [0, 1]
-   - For ML stability, not photometric accuracy
+3. **Clamp to [0, 1]** (no normalization)
+   - **NO percentile normalization applied to targets**
+   - Only clamps to [0, 1] to ensure valid numeric range
+   - Preserves exact artistic values in fixed display-referred scale
+   - Per-image percentile normalization alters absolute brightness and is unsuitable
+     for final artistic ground truth. Targets represent the exact desired output appearance.
 
 4. **Optional Resize** (`resize.py`)
    - Downscale if enabled
@@ -119,8 +123,8 @@ Each group directory contains a `manifest.json` with:
 - `metadata`: Detailed processing metadata including:
   - `icc_profile_used`: ICC profile handling method
   - `icc_profile_name`: ICC profile name (if available)
-  - `normalization_percentile`: Percentile used
-  - `normalization_scale`: Scale factor applied
+  - `normalization_enabled`: Always false for targets (normalization not applied)
+  - `normalization_scale`: Always 1.0 (no scaling applied)
   - `downscale_applied`: Whether downscaling was applied
   - `original_resolution`: Original image dimensions
   - `output_resolution`: Output image dimensions

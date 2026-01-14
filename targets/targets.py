@@ -10,7 +10,6 @@ import numpy as np
 from targets.utils import load_ingest_index, ensure_output_dir, get_group_id_from_entry
 from targets.jpeg_loader import load_jpeg_with_icc
 from targets.linearize import linearize_image
-from targets.normalize import normalize_image
 from targets.resize import resize_image
 from targets.writer import write_png, write_group_manifest, write_global_manifest
 
@@ -75,17 +74,25 @@ def process_single_target(
     original_resolution = list(jpeg_array.shape[:2])
     
     # Linearize (remove encoding gamma)
+    # This converts from display-referred (gamma-encoded) to scene-referred (linear) RGB
+    # Preserves all artistic edits - only changes the representation, not the values
     icc_profile_used = load_metadata.get("icc_profile_used", "assumed_srgb")
     linear_image, linear_metadata = linearize_image(jpeg_array, icc_profile_used, load_metadata.copy())
     result["metadata"]["linearize"] = linear_metadata
     
-    # Normalize
-    norm_config = config.get("normalization", {})
-    percentile = norm_config.get("percentile", 99.0)
-    target = norm_config.get("target", 0.95)
-    
-    normalized_image, scale, norm_metadata = normalize_image(linear_image, percentile, target)
-    result["metadata"]["normalize"] = norm_metadata
+    # NO NORMALIZATION FOR TARGETS
+    # Per-image percentile normalization alters absolute brightness and is unsuitable for
+    # final artistic ground truth. Targets are preserved in a fixed display-referred scale
+    # to maintain artistic intent. The goal is to ensure targets represent the exact
+    # desired output appearance, not a renormalized version.
+    # 
+    # Only clamp to [0, 1] to ensure valid numeric range without altering artistic values
+    normalized_image = np.clip(linear_image, 0.0, 1.0)
+    result["metadata"]["normalize"] = {
+        "enabled": False,
+        "scale": 1.0,
+        "note": "Normalization disabled for targets - preserving exact artistic values in fixed display-referred scale"
+    }
     
     # Optional resize
     resize_config = config.get("downscale", {})
@@ -119,8 +126,8 @@ def process_single_target(
         result["metadata"]["final"] = {
             "icc_profile_used": icc_profile_used,
             "icc_profile_name": load_metadata.get("icc_profile_name"),
-            "normalization_percentile": percentile,
-            "normalization_scale": scale,
+            "normalization_enabled": False,
+            "normalization_scale": 1.0,
             "downscale_applied": resize_enabled and result["metadata"]["resize"]["downscale_applied"],
             "original_resolution": original_resolution,
             "output_resolution": output_resolution
@@ -135,7 +142,6 @@ def process_single_target(
     # Collect warnings and errors from all steps
     result["warnings"].extend(load_metadata.get("warnings", []))
     result["warnings"].extend(linear_metadata.get("warnings", []))
-    result["warnings"].extend(norm_metadata.get("warnings", []))
     
     return result
 

@@ -59,14 +59,15 @@ preprocess:
     scope: "per_group_per_set"
 
 # Target preprocessing configuration (Stage 3)
+# NOTE: Normalization is NOT applied to targets - they preserve exact artistic values
 targets:
   enabled: true
   output_dir: "targets"
   workers: 1
   colorspace: "linear_srgb"
-  normalization:
-    percentile: 99
-    target: 0.95
+  # Normalization is disabled for targets - they preserve exact artistic values
+  # Per-image percentile normalization alters absolute brightness and is unsuitable
+  # for final artistic ground truth. Targets are preserved in fixed display-referred scale.
   downscale:
     enabled: false
     max_dim: 2048
