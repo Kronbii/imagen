@@ -165,7 +165,12 @@ models/
 *.weights
 
 # Data directories (large files)
+../data/
+../.vscode/
+*/data/
 data/
+.vscode/
+
 preprocessed-data/
 structured-data/
 raw-data/
@@ -323,3 +328,6 @@ preprocessed/
 preprocessed-test/
 target-data/
 *milestone*.pdf
+
+
+../data/
