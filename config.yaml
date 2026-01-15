@@ -1,8 +1,8 @@
 # Root directory containing listing folders
-root_dir: "/home/kronbii/repos/imagen"
+root_dir: "./data"
 
 # Name of the listing folder to process (e.g., "Columbus")
-listing_folder_name: "Columbus"
+listing_folder_name: "example-listing - Photography"
 
 # Supported RAW file extensions (case-insensitive, with dot)
 raw_extensions:
@@ -32,9 +32,9 @@ ambient_ev_values:
   - 6
 
 # Output file paths
-index_path: "/home/kronbii/repos/imagen/ingestion_index.json"
-metadata_path: "/home/kronbii/repos/imagen/ingestion_metadata.json"
-debug_path: "/home/kronbii/repos/imagen/ingestion_debug.txt"
+index_path: "ingestion-output/ingestion_index.json"
+metadata_path: "ingestion-output/ingestion_metadata.json"
+debug_path: "ingestion-output/ingestion_debug.txt"
 
 # Verbose logging
 verbose: false
@@ -42,7 +42,7 @@ verbose: false
 # Dry run mode (don't write output file)
 dry_run: false
 
-# Preprocessing configuration
+ # Preprocessing configuration
 preprocess:
   enabled: true
   output_dir: "preprocessed-data"
@@ -62,7 +62,7 @@ preprocess:
 # NOTE: Normalization is NOT applied to targets - they preserve exact artistic values
 targets:
   enabled: true
-  output_dir: "targets"
+  output_dir: "target-data"
   workers: 1
   colorspace: "linear_srgb"
   # Normalization is disabled for targets - they preserve exact artistic values
