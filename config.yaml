@@ -1,75 +1,52 @@
-# Root directory containing listing folders
-root_dir: "./data"
-
-# Name of the listing folder to process (e.g., "Columbus")
-listing_folder_name: "example-listing - Photography"
-
-# Supported RAW file extensions (case-insensitive, with dot)
-raw_extensions:
-  - ".arw"
-  - ".cr2"
-  - ".cr3"
-  - ".nef"
-  - ".dng"
-
-# Supported final image extensions (case-insensitive, with dot)
-final_extensions:
-  - ".jpg"
-  - ".jpeg"
-
-# Folder names to ignore completely (case-insensitive)
-extras_folder_names:
-  - "extras"
-  - "Extras"
-  - "EXTRAS"
-
-# Expected EV values for ambient bracket (exactly 5 values)
 ambient_ev_values:
-  - -6
-  - -3
-  - 0
-  - 3
-  - 6
-
-# Output file paths
-index_path: "ingestion-output/ingestion_index.json"
-metadata_path: "ingestion-output/ingestion_metadata.json"
-debug_path: "ingestion-output/ingestion_debug.txt"
-
-# Verbose logging
-verbose: false
-
-# Dry run mode (don't write output file)
+- -6
+- -3
+- 0
+- 3
+- 6
+debug_path: outputs/example-listing - Photography/ingestion-output/ingestion_debug.txt
 dry_run: false
-
- # Preprocessing configuration
+extras_folder_names:
+- extras
+- Extras
+- EXTRAS
+final_extensions:
+- .jpg
+- .jpeg
+index_path: outputs/example-listing - Photography/ingestion-output/ingestion_index.json
+ingestion_output: outputs/example-listing - Photography/ingestion-output
+listing_folder_name: example-listing - Photography
+metadata_path: outputs/example-listing - Photography/ingestion-output/ingestion_metadata.json
 preprocess:
+  colorspace: linear_srgb
   enabled: true
-  output_dir: "preprocessed-data"
-  workers: 1  # 1 = sequential (memory-efficient), >1 = parallel (uses more memory)
-  colorspace: "linear_srgb"
-  wb:
-    mode: "camera"
-  lensfun:
-    enabled: true
   exposure_norm:
     enabled: true
     percentile: 99
+    scope: per_group_per_set
     target: 0.95
-    scope: "per_group_per_set"
-
-# Target preprocessing configuration (Stage 3)
-# NOTE: Normalization is NOT applied to targets - they preserve exact artistic values
-targets:
-  enabled: true
-  output_dir: "target-data"
+  lensfun:
+    enabled: true
+  output_dir: preprocessed-data
+  wb:
+    mode: camera
   workers: 1
-  colorspace: "linear_srgb"
-  # Normalization is disabled for targets - they preserve exact artistic values
-  # Per-image percentile normalization alters absolute brightness and is unsuitable
-  # for final artistic ground truth. Targets are preserved in fixed display-referred scale.
+preprocessed_output: outputs/example-listing - Photography/preprocessed-data
+raw_extensions:
+- .arw
+- .cr2
+- .cr3
+- .nef
+- .dng
+root_dir: ./data
+target_output: outputs/example-listing - Photography/target-data
+targets:
+  colorspace: linear_srgb
   downscale:
     enabled: false
     max_dim: 2048
-    resample: "lanczos"
-
+    resample: lanczos
+  enabled: true
+  output_dir: target-data
+  workers: 1
+verbose: false
