@@ -6,3 +6,5 @@ lensfunpy; platform_system != "Windows"
 pillow
 torch
 torchvision
+tqdm
+exifread

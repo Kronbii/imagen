@@ -73,3 +73,64 @@ targets:
     max_dim: 2048
     resample: "lanczos"
 
+# HDRNet configuration (Stage 5: Neural Network Training)
+# Based on "Deep Bilateral Learning for Real-Time Image Enhancement" (SIGGRAPH 2017)
+hdrnet:
+  model:
+    # Bilateral grid dimensions
+    grid_height: 16
+    grid_width: 16
+    grid_depth: 8
+    num_coefficients: 12  # 3x4 affine transform per RGB channel
+
+    # Low-resolution network channels
+    lowres_channels: [32, 64, 128, 256]
+    lowres_size: 256  # Size for low-res processing branch
+
+    # Set encoder for variable-length inputs (ambient, flash, lights_on)
+    set_encoder_type: "attention"  # "attention", "mean", "max"
+    set_encoder_dim: 128
+    set_encoder_channels: [32, 64, 128]
+
+    # Guide map network complexity
+    guide_complexity: "full"  # "full", "simple", "identity"
+
+  training:
+    batch_size: 1  # Variable-length sets require batch_size=1
+    learning_rate: 1e-4
+    weight_decay: 1e-5
+    epochs: 100
+
+    # Learning rate scheduling
+    lr_scheduler: "cosine"  # "cosine", "step", "none"
+    lr_warmup_epochs: 5
+
+    # Loss function weights
+    l1_weight: 1.0
+    perceptual_weight: 0.1
+    ssim_weight: 0.1
+
+    # Gradient clipping
+    grad_clip_norm: 1.0
+
+    # Checkpointing
+    checkpoint_dir: "checkpoints"
+    checkpoint_every: 5
+    save_best: true
+
+    # Validation
+    val_split: 0.1
+    val_every: 1
+
+    # Reproducibility
+    seed: 42
+
+    # Device
+    device: "auto"  # "auto", "cuda", "cpu"
+
+  inference:
+    checkpoint_path: ""
+    output_dir: "predictions"
+    save_intermediates: false
+    output_format: "png"
+
