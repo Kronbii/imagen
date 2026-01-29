@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Imagen Pipeline - Interactive Guide</title>
+    <title>HDRNet Pipeline - Interactive Guide</title>
     <style>
         * {
             margin: 0;
@@ -1290,7 +1290,7 @@
     <div class="progress-bar" id="progressBar"></div>
 
     <header>
-        <h1>Imagen Pipeline</h1>
+        <h1>HDRnet Pipeline</h1>
         <p class="subtitle">An interactive guide to understanding how raw photos become professionally edited images through AI</p>
     </header>
 
@@ -2164,7 +2164,7 @@
     </main>
 
     <footer>
-        <p>Imagen Pipeline Interactive Guide</p>
+        <p>HDRnet Pipeline Interactive Guide</p>
         <p style="margin-top: 10px; font-size: 0.9rem;">Based on "Deep Bilateral Learning for Real-Time Image Enhancement" (SIGGRAPH 2017)</p>
     </footer>
 
@@ -2182,7 +2182,7 @@
 
         <div class="chatbot-messages" id="chatMessages">
             <div class="chat-message bot">
-                Hi! I'm your Pipeline Assistant. 👋 I can answer questions about the Imagen pipeline, HDRNet, and how everything works together. What would you like to know?
+                Hi! I'm your Pipeline Assistant. 👋 I can answer questions about the HDRNet pipeline, and how everything works together. What would you like to know?
             </div>
         </div>
 
@@ -2275,7 +2275,7 @@
 
             // Demosaic
             'demosaic|bayer|ahd': {
-                answer: "**Demosaicing** converts RAW sensor data to full-color RGB.\n\n**The problem:** Camera sensors capture only ONE color (R, G, or B) per pixel in a Bayer pattern:\n```\nG R G R\nB G B G\nG R G R\n```\n\n**The solution:** Interpolate the missing colors for each pixel.\n\nImagen uses the **AHD algorithm** (Adaptive Homogeneity-Directed) - a high-quality method that preserves edges!",
+                answer: "**Demosaicing** converts RAW sensor data to full-color RGB.\n\n**The problem:** Camera sensors capture only ONE color (R, G, or B) per pixel in a Bayer pattern:\n```\nG R G R\nB G B G\nG R G R\n```\n\n**The solution:** Interpolate the missing colors for each pixel.\n\nHDRNet uses the **AHD algorithm** (Adaptive Homogeneity-Directed) - a high-quality method that preserves edges!",
                 suggestions: ['What is Stage 2?', 'What is lens correction?', 'What is RAW?']
             },
 
@@ -2304,12 +2304,12 @@
 
             // General
             'what is this|what does this do|overview|explain': {
-                answer: "**Imagen Pipeline** teaches AI to edit photos like a professional!\n\n**The 5 Stages:**\n1. **Ingest**: Organize RAW files + JPEGs\n2. **Preprocess**: RAW → Linear RGB\n3. **Targets**: Prepare 'answer key' images\n4. **DataLoader**: Package for PyTorch\n5. **HDRNet**: Train the neural network\n\nClick any stage in the navigation to learn more! Or ask me specific questions. 🚀",
+                answer: "**HDRNet Pipeline** teaches AI to edit photos like a professional!\n\n**The 5 Stages:**\n1. **Ingest**: Organize RAW files + JPEGs\n2. **Preprocess**: RAW → Linear RGB\n3. **Targets**: Prepare 'answer key' images\n4. **DataLoader**: Package for PyTorch\n5. **HDRNet**: Train the neural network\n\nClick any stage in the navigation to learn more! Or ask me specific questions. 🚀",
                 suggestions: ['What is Stage 1?', 'What is HDRNet?', 'How do I start?']
             },
 
             'hello|hi|hey': {
-                answer: "Hello! 👋 I'm here to help you understand the Imagen pipeline. What would you like to know about?",
+                answer: "Hello! 👋 I'm here to help you understand the HDRNet pipeline. What would you like to know about?",
                 suggestions: ['What is this?', 'What is Stage 1?', 'What is HDRNet?']
             },
 
