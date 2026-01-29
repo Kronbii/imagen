@@ -1,7 +1,6 @@
 # netlify.toml
 [build]
-  base = "manual"
-  publish = "manual/"
+  publish = "."
   command = "hugo"
 
 [build.environment]
