@@ -1,0 +1,8 @@
+# netlify.toml
+[build]
+  base = "manual"
+  publish = "manual/"
+  command = "hugo"
+
+[build.environment]
+  HUGO_VERSION = "0.115.2"  # pick a supported Hugo version you want
