@@ -1,0 +1,226 @@
+.
+├── index.html
+├── logs
+│   ├── events.out.tfevents.1765144023.meccano.59601.0
+│   ├── events.out.tfevents.1765144026.meccano.59601.1
+│   ├── events.out.tfevents.1765144028.meccano.59601.2
+│   ├── events.out.tfevents.1765144060.meccano.60122.0
+│   ├── events.out.tfevents.1765144064.meccano.60122.1
+│   ├── events.out.tfevents.1765144066.meccano.60122.2
+│   ├── events.out.tfevents.1765144082.meccano.60313.0
+│   ├── events.out.tfevents.1765144084.meccano.60313.1
+│   ├── events.out.tfevents.1765144167.meccano.61343.0
+│   ├── events.out.tfevents.1765144170.meccano.61343.1
+│   ├── events.out.tfevents.1765144172.meccano.61343.2
+│   ├── events.out.tfevents.1765144215.meccano.61870.0
+│   ├── events.out.tfevents.1765144219.meccano.61870.1
+│   ├── events.out.tfevents.1765144220.meccano.61870.2
+│   ├── events.out.tfevents.1765144248.meccano.62217.0
+│   ├── events.out.tfevents.1765144251.meccano.62217.1
+│   ├── events.out.tfevents.1765144253.meccano.62217.2
+│   ├── events.out.tfevents.1765144347.meccano.63055.0
+│   ├── events.out.tfevents.1765144350.meccano.63055.1
+│   ├── events.out.tfevents.1765144352.meccano.63055.2
+│   ├── events.out.tfevents.1765145294.meccano.73310.0
+│   ├── events.out.tfevents.1765145297.meccano.73310.1
+│   ├── events.out.tfevents.1765145299.meccano.73310.2
+│   ├── events.out.tfevents.1765149277.meccano.118127.0
+│   ├── events.out.tfevents.1765149450.meccano.119693.0
+│   ├── events.out.tfevents.1765149476.meccano.120010.0
+│   ├── events.out.tfevents.1765149503.meccano.120261.0
+│   ├── events.out.tfevents.1765149529.meccano.120557.0
+│   ├── events.out.tfevents.1765149554.meccano.120783.0
+│   ├── events.out.tfevents.1765149662.meccano.121737.0
+│   ├── events.out.tfevents.1765149855.meccano.123492.0
+│   ├── events.out.tfevents.1765149868.meccano.123612.0
+│   ├── events.out.tfevents.1765149923.meccano.124182.0
+│   ├── events.out.tfevents.1765149934.meccano.124276.0
+│   ├── events.out.tfevents.1765150159.meccano.126088.0
+│   ├── events.out.tfevents.1765150210.meccano.126683.0
+│   ├── events.out.tfevents.1765150273.meccano.127259.0
+│   ├── events.out.tfevents.1765150338.meccano.128038.0
+│   ├── events.out.tfevents.1765150578.meccano.130097.0
+│   ├── events.out.tfevents.1765150975.meccano.133635.0
+│   ├── events.out.tfevents.1765182744.meccano.181301.0
+│   ├── train_brightness_histogram_pred
+│   │   ├── events.out.tfevents.1765149587.meccano.120783.1
+│   │   ├── events.out.tfevents.1765149693.meccano.121737.1
+│   │   ├── events.out.tfevents.1765149947.meccano.124276.1
+│   │   ├── events.out.tfevents.1765150179.meccano.126088.1
+│   │   ├── events.out.tfevents.1765150229.meccano.126683.1
+│   │   ├── events.out.tfevents.1765150292.meccano.127259.1
+│   │   ├── events.out.tfevents.1765150358.meccano.128038.1
+│   │   ├── events.out.tfevents.1765150598.meccano.130097.1
+│   │   ├── events.out.tfevents.1765150996.meccano.133635.1
+│   │   └── events.out.tfevents.1765182765.meccano.181301.1
+│   ├── train_brightness_histogram_target
+│   │   ├── events.out.tfevents.1765149587.meccano.120783.2
+│   │   ├── events.out.tfevents.1765149693.meccano.121737.2
+│   │   ├── events.out.tfevents.1765149947.meccano.124276.2
+│   │   ├── events.out.tfevents.1765150179.meccano.126088.2
+│   │   ├── events.out.tfevents.1765150229.meccano.126683.2
+│   │   ├── events.out.tfevents.1765150292.meccano.127259.2
+│   │   ├── events.out.tfevents.1765150358.meccano.128038.2
+│   │   ├── events.out.tfevents.1765150598.meccano.130097.2
+│   │   ├── events.out.tfevents.1765150996.meccano.133635.2
+│   │   └── events.out.tfevents.1765182765.meccano.181301.2
+│   ├── val_epoch_0
+│   │   ├── val_pred_epoch0_step0.png
+│   │   └── val_target_epoch0_step0.png
+│   ├── val_epoch_1
+│   │   ├── val_pred_epoch1_step0.png
+│   │   └── val_target_epoch1_step0.png
+│   ├── val_epoch_10
+│   │   ├── val_pred_epoch10_step0.png
+│   │   └── val_target_epoch10_step0.png
+│   ├── val_epoch_11
+│   │   ├── val_pred_epoch11_step0.png
+│   │   └── val_target_epoch11_step0.png
+│   ├── val_epoch_12
+│   │   ├── val_pred_epoch12_step0.png
+│   │   └── val_target_epoch12_step0.png
+│   ├── val_epoch_13
+│   │   ├── val_pred_epoch13_step0.png
+│   │   └── val_target_epoch13_step0.png
+│   ├── val_epoch_14
+│   │   ├── val_pred_epoch14_step0.png
+│   │   └── val_target_epoch14_step0.png
+│   ├── val_epoch_15
+│   │   ├── val_pred_epoch15_step0.png
+│   │   └── val_target_epoch15_step0.png
+│   ├── val_epoch_16
+│   │   ├── val_pred_epoch16_step0.png
+│   │   └── val_target_epoch16_step0.png
+│   ├── val_epoch_17
+│   │   ├── val_pred_epoch17_step0.png
+│   │   └── val_target_epoch17_step0.png
+│   ├── val_epoch_18
+│   │   ├── val_pred_epoch18_step0.png
+│   │   └── val_target_epoch18_step0.png
+│   ├── val_epoch_19
+│   │   ├── val_pred_epoch19_step0.png
+│   │   └── val_target_epoch19_step0.png
+│   ├── val_epoch_2
+│   │   ├── val_pred_epoch2_step0.png
+│   │   └── val_target_epoch2_step0.png
+│   ├── val_epoch_20
+│   │   ├── val_pred_epoch20_step0.png
+│   │   └── val_target_epoch20_step0.png
+│   ├── val_epoch_21
+│   │   ├── val_pred_epoch21_step0.png
+│   │   └── val_target_epoch21_step0.png
+│   ├── val_epoch_22
+│   │   ├── val_pred_epoch22_step0.png
+│   │   └── val_target_epoch22_step0.png
+│   ├── val_epoch_23
+│   │   ├── val_pred_epoch23_step0.png
+│   │   └── val_target_epoch23_step0.png
+│   ├── val_epoch_24
+│   │   ├── val_pred_epoch24_step0.png
+│   │   └── val_target_epoch24_step0.png
+│   ├── val_epoch_25
+│   │   ├── val_pred_epoch25_step0.png
+│   │   └── val_target_epoch25_step0.png
+│   ├── val_epoch_26
+│   │   ├── val_pred_epoch26_step0.png
+│   │   └── val_target_epoch26_step0.png
+│   ├── val_epoch_27
+│   │   ├── val_pred_epoch27_step0.png
+│   │   └── val_target_epoch27_step0.png
+│   ├── val_epoch_28
+│   │   ├── val_pred_epoch28_step0.png
+│   │   └── val_target_epoch28_step0.png
+│   ├── val_epoch_29
+│   │   ├── val_pred_epoch29_step0.png
+│   │   └── val_target_epoch29_step0.png
+│   ├── val_epoch_3
+│   │   ├── val_pred_epoch3_step0.png
+│   │   └── val_target_epoch3_step0.png
+│   ├── val_epoch_30
+│   │   ├── val_pred_epoch30_step0.png
+│   │   └── val_target_epoch30_step0.png
+│   ├── val_epoch_31
+│   │   ├── val_pred_epoch31_step0.png
+│   │   └── val_target_epoch31_step0.png
+│   ├── val_epoch_32
+│   │   ├── val_pred_epoch32_step0.png
+│   │   └── val_target_epoch32_step0.png
+│   ├── val_epoch_33
+│   │   ├── val_pred_epoch33_step0.png
+│   │   └── val_target_epoch33_step0.png
+│   ├── val_epoch_34
+│   │   ├── val_pred_epoch34_step0.png
+│   │   └── val_target_epoch34_step0.png
+│   ├── val_epoch_35
+│   │   ├── val_pred_epoch35_step0.png
+│   │   └── val_target_epoch35_step0.png
+│   ├── val_epoch_36
+│   │   ├── val_pred_epoch36_step0.png
+│   │   └── val_target_epoch36_step0.png
+│   ├── val_epoch_37
+│   │   ├── val_pred_epoch37_step0.png
+│   │   └── val_target_epoch37_step0.png
+│   ├── val_epoch_38
+│   │   ├── val_pred_epoch38_step0.png
+│   │   └── val_target_epoch38_step0.png
+│   ├── val_epoch_39
+│   │   ├── val_pred_epoch39_step0.png
+│   │   └── val_target_epoch39_step0.png
+│   ├── val_epoch_4
+│   │   ├── val_pred_epoch4_step0.png
+│   │   └── val_target_epoch4_step0.png
+│   ├── val_epoch_40
+│   │   ├── val_pred_epoch40_step0.png
+│   │   └── val_target_epoch40_step0.png
+│   ├── val_epoch_41
+│   │   ├── val_pred_epoch41_step0.png
+│   │   └── val_target_epoch41_step0.png
+│   ├── val_epoch_42
+│   │   ├── val_pred_epoch42_step0.png
+│   │   └── val_target_epoch42_step0.png
+│   ├── val_epoch_43
+│   │   ├── val_pred_epoch43_step0.png
+│   │   └── val_target_epoch43_step0.png
+│   ├── val_epoch_44
+│   │   ├── val_pred_epoch44_step0.png
+│   │   └── val_target_epoch44_step0.png
+│   ├── val_epoch_45
+│   │   ├── val_pred_epoch45_step0.png
+│   │   └── val_target_epoch45_step0.png
+│   ├── val_epoch_46
+│   │   ├── val_pred_epoch46_step0.png
+│   │   └── val_target_epoch46_step0.png
+│   ├── val_epoch_47
+│   │   ├── val_pred_epoch47_step0.png
+│   │   └── val_target_epoch47_step0.png
+│   ├── val_epoch_48
+│   │   ├── val_pred_epoch48_step0.png
+│   │   └── val_target_epoch48_step0.png
+│   ├── val_epoch_49
+│   │   ├── val_pred_epoch49_step0.png
+│   │   └── val_target_epoch49_step0.png
+│   ├── val_epoch_5
+│   │   ├── val_pred_epoch5_step0.png
+│   │   └── val_target_epoch5_step0.png
+│   ├── val_epoch_6
+│   │   ├── val_pred_epoch6_step0.png
+│   │   └── val_target_epoch6_step0.png
+│   ├── val_epoch_7
+│   │   ├── val_pred_epoch7_step0.png
+│   │   └── val_target_epoch7_step0.png
+│   ├── val_epoch_8
+│   │   ├── val_pred_epoch8_step0.png
+│   │   └── val_target_epoch8_step0.png
+│   └── val_epoch_9
+│       ├── val_pred_epoch9_step0.png
+│       └── val_target_epoch9_step0.png
+├── milestone1-doc.pdf
+├── netlify.toml
+├── __pycache__
+│   ├── batch_preprocess_raw.cpython-310.pyc
+│   ├── label_preprocessed_images.cpython-310.pyc
+│   └── raw_preprocess.cpython-310.pyc
+├── README.txt
+└── structure.txt
+
+55 directories, 169 files
