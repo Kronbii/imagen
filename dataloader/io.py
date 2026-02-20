@@ -98,7 +98,8 @@ def load_set_images(
     set_dir: Path,
     group_id: str,
     set_name: str,
-    target_size: Optional[Tuple[int, int]] = None
+    target_size: Optional[Tuple[int, int]] = None,
+    max_images: Optional[int] = None,
 ) -> torch.Tensor:
     """
     Load all PNG images from a set directory.
@@ -108,8 +109,11 @@ def load_set_images(
         group_id: Group identifier (for error messages)
         set_name: Set name (for error messages)
         target_size: Optional (H, W) tuple to resize images to during loading.
-                     If None, uses original dimensions. Resizing during loading
-                     is more memory-efficient than loading then resizing.
+            If None, uses original dimensions. Resizing during loading is more
+            memory-efficient than loading then resizing.
+        max_images: Optional cap on number of images to load from this set.
+            If set and the directory has more images, a deterministic subset is
+            selected.
         
     Returns:
         Tensor of shape (N, C, H, W) where N is number of images
@@ -122,6 +126,19 @@ def load_set_images(
     
     # Find all PNG files and sort deterministically
     png_files = sorted(set_dir.glob("*.png"))
+
+    # Optionally cap set size with deterministic coverage
+    if max_images is not None and max_images > 0 and len(png_files) > max_images:
+        if max_images == 1:
+            png_files = [png_files[len(png_files) // 2]]
+        else:
+            step = (len(png_files) - 1) / float(max_images - 1)
+            selected_indices = []
+            for i in range(max_images):
+                idx = int(round(i * step))
+                if idx not in selected_indices:
+                    selected_indices.append(idx)
+            png_files = [png_files[i] for i in selected_indices]
     
     if not png_files:
         logger.debug(f"Set directory is empty: {set_dir} for group {group_id}")

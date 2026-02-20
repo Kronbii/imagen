@@ -41,7 +41,7 @@ def get_group_id_from_entry(entry: Dict[str, Any]) -> str:
     """
     Extract group ID from ingestion index entry.
     
-    Uses final_jpg filename (without extension) as group_id.
+    Uses explicit group_id when present, otherwise falls back to final_jpg stem.
     
     Args:
         entry: Entry from ingestion index
@@ -49,11 +49,13 @@ def get_group_id_from_entry(entry: Dict[str, Any]) -> str:
     Returns:
         Group ID string
     """
+    explicit_group_id = entry.get("group_id")
+    if explicit_group_id:
+        return str(explicit_group_id)
+
     final_jpg = entry.get("final_jpg")
     if final_jpg:
-        # Use filename without extension as group_id
-        group_id = Path(final_jpg).stem
-        return group_id
+        return Path(final_jpg).stem
     
     raise ValueError(f"Entry missing 'final_jpg' field: {entry}")
 
@@ -68,8 +70,13 @@ def sort_groups_deterministically(entries: List[Dict[str, Any]]) -> List[Dict[st
     Returns:
         Sorted list of entries
     """
-    # Sort by final_jpg (which determines group_id)
-    return sorted(entries, key=lambda e: e.get("final_jpg", ""))
+    def _sort_key(entry: Dict[str, Any]) -> str:
+        try:
+            return get_group_id_from_entry(entry)
+        except ValueError:
+            return str(entry.get("final_jpg", ""))
+
+    return sorted(entries, key=_sort_key)
 
 
 def get_set_names() -> List[str]:

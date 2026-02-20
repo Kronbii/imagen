@@ -68,6 +68,12 @@ class TrainingConfig:
     val_split: float = 0.1
     val_every: int = 1  # epochs
 
+    # Optional training-time image downscale cap for memory/perf
+    max_dim: Optional[int] = None
+
+    # Optional cap on images loaded from each set per sample
+    max_images_per_set: Optional[int] = None
+
     # Reproducibility
     seed: int = 42
 
@@ -92,6 +98,30 @@ class HDRNetConfig:
     model: ModelConfig = field(default_factory=ModelConfig)
     training: TrainingConfig = field(default_factory=TrainingConfig)
     inference: InferenceConfig = field(default_factory=InferenceConfig)
+
+
+def _coerce_float(d: Dict[str, Any], key: str) -> None:
+    """Coerce numeric-like string config values to float."""
+    if key in d and isinstance(d[key], str):
+        d[key] = float(d[key])
+
+
+def _coerce_int(d: Dict[str, Any], key: str) -> None:
+    """Coerce numeric-like string config values to int."""
+    if key in d and isinstance(d[key], str):
+        d[key] = int(float(d[key]))
+
+
+def _normalize_numeric_config(model_dict: Dict[str, Any], training_dict: Dict[str, Any]) -> None:
+    """Normalize numeric YAML values that may have been parsed as strings."""
+    for key in ("lowres_size", "grid_height", "grid_width", "grid_depth", "num_coefficients"):
+        _coerce_int(model_dict, key)
+
+    for key in ("learning_rate", "weight_decay", "l1_weight", "perceptual_weight", "ssim_weight", "grad_clip_norm", "val_split"):
+        _coerce_float(training_dict, key)
+
+    for key in ("batch_size", "epochs", "lr_warmup_epochs", "checkpoint_every", "val_every", "seed", "max_dim", "max_images_per_set"):
+        _coerce_int(training_dict, key)
 
 
 def load_config(config_path: str, overrides: Optional[Dict[str, Any]] = None) -> HDRNetConfig:
@@ -130,6 +160,9 @@ def load_config(config_path: str, overrides: Optional[Dict[str, Any]] = None) ->
                 training_dict[key[9:]] = value
             elif key.startswith("inference."):
                 inference_dict[key[10:]] = value
+
+    # Normalize numeric string values before dataclass construction
+    _normalize_numeric_config(model_dict, training_dict)
 
     # Create config objects
     model_config = ModelConfig(**{k: v for k, v in model_dict.items() if hasattr(ModelConfig, k)})

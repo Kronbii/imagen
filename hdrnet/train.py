@@ -63,10 +63,19 @@ def train_from_config(
 
     # Create dataset
     logger.info(f"Loading dataset from: {inputs_root}")
+    if config.training.max_dim:
+        logger.info(f"Training-time max_dim resize enabled: {config.training.max_dim}")
+    if config.training.max_images_per_set:
+        logger.info(
+            f"Training-time max_images_per_set enabled: "
+            f"{config.training.max_images_per_set}"
+        )
     full_dataset = MultiSetDataset(
         ingest_index_path=ingest_index_path,
         inputs_root=inputs_root,
         targets_root=targets_root,
+        target_max_dim=config.training.max_dim,
+        max_images_per_set=config.training.max_images_per_set,
     )
     logger.info(f"Total samples: {len(full_dataset)}")
 
@@ -90,6 +99,7 @@ def train_from_config(
         batch_size=config.training.batch_size,
         shuffle=True,
         num_workers=0,  # Variable-length data works best with single worker
+        use_padded_collate=True,
     )
 
     val_loader = None
@@ -99,6 +109,7 @@ def train_from_config(
             batch_size=config.training.batch_size,
             shuffle=False,
             num_workers=0,
+            use_padded_collate=True,
         )
 
     # Create model

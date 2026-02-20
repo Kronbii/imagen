@@ -6,6 +6,7 @@ import logging
 from pathlib import Path
 from typing import Dict, Any, Optional
 import torch
+import torch.nn.functional as F
 from torch.utils.data import Dataset
 
 from dataloader.utils import (
@@ -34,7 +35,9 @@ class MultiSetDataset(Dataset):
         self,
         ingest_index_path: str,
         inputs_root: str,
-        targets_root: str
+        targets_root: str,
+        target_max_dim: Optional[int] = None,
+        max_images_per_set: Optional[int] = None,
     ):
         """
         Initialize dataset.
@@ -43,10 +46,17 @@ class MultiSetDataset(Dataset):
             ingest_index_path: Path to ingestion index JSON (Stage 1 output)
             inputs_root: Root directory for preprocessed inputs (Stage 2 output)
             targets_root: Root directory for preprocessed targets (Stage 3 output)
+            target_max_dim: Optional maximum image dimension for training-time
+                loading. If set, targets are downscaled to this max dimension and
+                input sets are resized to match target size.
+            max_images_per_set: Optional cap on number of frames loaded from each
+                set (ambient/flash/lights_on) per sample.
         """
         self.ingest_index_path = Path(ingest_index_path)
         self.inputs_root = Path(inputs_root)
         self.targets_root = Path(targets_root)
+        self.target_max_dim = target_max_dim
+        self.max_images_per_set = max_images_per_set
         
         # Load and sort entries deterministically
         entries = load_ingest_index(self.ingest_index_path)
@@ -57,7 +67,9 @@ class MultiSetDataset(Dataset):
         
         logger.info(
             f"Initialized MultiSetDataset: {len(self.group_ids)} groups, "
-            f"inputs_root={self.inputs_root}, targets_root={self.targets_root}"
+            f"inputs_root={self.inputs_root}, targets_root={self.targets_root}, "
+            f"target_max_dim={self.target_max_dim}, "
+            f"max_images_per_set={self.max_images_per_set}"
         )
         
         # Validate that required directories exist
@@ -91,9 +103,17 @@ class MultiSetDataset(Dataset):
         group_id = self.group_ids[idx]
         entry = self.entries[idx]
         
-        # Build paths
-        group_input_dir = self.inputs_root / group_id
-        group_target_dir = self.targets_root / group_id
+        # Build paths (entry-level override paths support merged multi-root datasets)
+        group_input_dir = (
+            Path(entry["input_group_dir"])
+            if entry.get("input_group_dir")
+            else self.inputs_root / group_id
+        )
+        group_target_dir = (
+            Path(entry["target_group_dir"])
+            if entry.get("target_group_dir")
+            else self.targets_root / group_id
+        )
         target_path = group_target_dir / "target.png"
         
         # Validate target exists (mandatory)
@@ -105,6 +125,19 @@ class MultiSetDataset(Dataset):
         # Load target first to get dimensions
         target_tensor = load_png_to_tensor(target_path)
         _, height, width = target_tensor.shape
+
+        # Optional training-time downscale for large-resolution datasets
+        if self.target_max_dim and max(height, width) > self.target_max_dim:
+            scale = self.target_max_dim / float(max(height, width))
+            resized_h = max(1, int(round(height * scale)))
+            resized_w = max(1, int(round(width * scale)))
+            target_tensor = F.interpolate(
+                target_tensor.unsqueeze(0),
+                size=(resized_h, resized_w),
+                mode="bilinear",
+                align_corners=False,
+            ).squeeze(0)
+            _, height, width = target_tensor.shape
         
         # Load sets - resize during loading for memory efficiency
         set_names = get_set_names()
@@ -117,7 +150,8 @@ class MultiSetDataset(Dataset):
                 set_dir, 
                 group_id, 
                 set_name,
-                target_size=(height, width)
+                target_size=(height, width),
+                max_images=self.max_images_per_set,
             )
             
             # If empty tensor, create properly shaped empty tensor with target dimensions
@@ -151,6 +185,8 @@ class MultiSetDataset(Dataset):
             # Pass through useful fields from ingestion index
             "listing": entry.get("listing"),
             "final_jpg": entry.get("final_jpg"),
+            "input_group_dir": str(group_input_dir),
+            "target_group_dir": str(group_target_dir),
         }
         
         # Return sample dictionary

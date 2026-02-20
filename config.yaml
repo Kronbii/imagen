@@ -101,6 +101,15 @@ hdrnet:
     weight_decay: 1e-5
     epochs: 100
 
+    # Training-time image resize (pixels on longest side).
+    # Full-res is ~7000px — too large for CPU. 512 balances speed vs quality.
+    # Increase to 1024 if training on GPU.
+    max_dim: 512
+
+    # Max images loaded per set (ambient/flash/lights_on) per sample.
+    # Caps memory use when lights_on stacks are large (up to 10 images).
+    max_images_per_set: 5
+
     # Learning rate scheduling
     lr_scheduler: "cosine"  # "cosine", "step", "none"
     lr_warmup_epochs: 5
