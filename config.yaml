@@ -1,5 +1,5 @@
 # Root directory containing listing folders
-root_dir: "/home/kronbii/repos/imagen"
+root_dir: "//home/kronbii/datasets/imagen"
 
 # Name of the listing folder to process (e.g., "Columbus")
 listing_folder_name: "Columbus"
