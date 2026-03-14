@@ -9,7 +9,7 @@ import argparse
 import logging
 import sys
 from pathlib import Path
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 from ingest.config_loader import load_config, Config
 from ingest.scanner import FileScanner
@@ -20,14 +20,36 @@ from ingest.bracket_analyzer import BracketAnalyzer
 from ingest.writer import OutputWriter
 
 
-def setup_logging(verbose: bool) -> None:
-    """Setup logging configuration."""
+def setup_logging(verbose: bool, log_file: Optional[Path] = None) -> None:
+    """Configure logging.
+
+    Console: INFO+ (DEBUG if verbose), no logger name — clean for interactive use.
+    File:    same level, includes [module] column for debugging.
+    exifread is silenced to WARNING (its DEBUG output is TIFF tag dumps — not useful).
+    """
+    root = logging.getLogger()
+    root.setLevel(logging.DEBUG)
+    root.handlers.clear()
+
     level = logging.DEBUG if verbose else logging.INFO
-    logging.basicConfig(
-        level=level,
-        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S",
-    )
+
+    ch = logging.StreamHandler(sys.stdout)
+    ch.setLevel(level)
+    ch.setFormatter(logging.Formatter("%(levelname)-8s  %(message)s"))
+    root.addHandler(ch)
+
+    if log_file is not None:
+        log_file.parent.mkdir(parents=True, exist_ok=True)
+        fh = logging.FileHandler(log_file, mode="w", encoding="utf-8")
+        fh.setLevel(level)
+        fh.setFormatter(logging.Formatter(
+            "%(asctime)s  %(levelname)-8s  [%(name)s]  %(message)s",
+            datefmt="%H:%M:%S",
+        ))
+        root.addHandler(fh)
+
+    # Silence noisy third-party libraries
+    logging.getLogger("exifread").setLevel(logging.WARNING)
 
 
 def scan_and_read_exif(
@@ -106,19 +128,24 @@ def main() -> int:
     )
     
     args = parser.parse_args()
-    
-    # Setup logging
-    setup_logging(args.verbose or False)
+    verbose = args.verbose or False
+
+    # Phase 1: console-only logging (needed to report config errors)
+    setup_logging(verbose)
     logger = logging.getLogger(__name__)
-    
+
     try:
         # Load configuration
         config = load_config(args.config)
-        
+
+        # Phase 2: add file handler now that we know the output directory
+        setup_logging(verbose, log_file=config.index_path.with_name("ingest.log"))
+        logger = logging.getLogger(__name__)
+
         # Override dry_run if specified on CLI
         if args.dry_run:
             config.dry_run = True
-        
+
         logger.info(f"Starting ingestion with config: {args.config}")
         logger.info(f"Root dir: {config.root_dir}")
         logger.info(f"Listing: {config.listing_folder_name}")

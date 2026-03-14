@@ -1,8 +1,8 @@
 # Root directory containing listing folders
-root_dir: "//home/kronbii/datasets/imagen"
+root_dir: "/home/kronbii/datasets/imagen"
 
 # Name of the listing folder to process (e.g., "Columbus")
-listing_folder_name: "Columbus"
+listing_folder_name: "example-listing - Photography"
 
 # Supported RAW file extensions (case-insensitive, with dot)
 raw_extensions:

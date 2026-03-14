@@ -26,41 +26,46 @@ def setup_logging(verbose: bool, output_dir: Path) -> None:
     file_level = logging.DEBUG if verbose else logging.INFO
     
     # Create formatters
+    # File: timestamped with [module] column for easy grep/debugging
+    # Console: warnings/errors only (progress logger handles milestone output)
     detailed_formatter = logging.Formatter(
-        "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S"
+        "%(asctime)s  %(levelname)-8s  [%(name)s]  %(message)s",
+        datefmt="%H:%M:%S",
     )
-    simple_formatter = logging.Formatter(
-        "%(levelname)s - %(message)s"
-    )
-    
+    simple_formatter = logging.Formatter("%(levelname)-8s  %(message)s")
+
     # Configure root logger
     root_logger = logging.getLogger()
-    root_logger.setLevel(logging.DEBUG)  # Capture everything
-    
+    root_logger.setLevel(logging.DEBUG)  # Capture everything at root; handlers filter
+
     # Remove any existing handlers
     root_logger.handlers.clear()
-    
-    # File handler - logs everything
+
+    # File handler — persistent record, detailed
     file_handler = logging.FileHandler(log_file, mode='w', encoding='utf-8')
     file_handler.setLevel(file_level)
     file_handler.setFormatter(detailed_formatter)
     root_logger.addHandler(file_handler)
-    
-    # Console handler - only warnings and errors
+
+    # Console handler — warnings and errors only
     console_handler = logging.StreamHandler(sys.stderr)
-    console_handler.setLevel(logging.WARNING)  # Only warnings and errors
+    console_handler.setLevel(logging.WARNING)
     console_handler.setFormatter(simple_formatter)
     root_logger.addHandler(console_handler)
-    
-    # Create a special logger for important progress messages
+
+    # Progress logger: key milestones to stdout, no formatting overhead
     progress_logger = logging.getLogger("progress")
     progress_handler = logging.StreamHandler(sys.stdout)
     progress_handler.setLevel(logging.INFO)
     progress_handler.setFormatter(logging.Formatter("%(message)s"))
     progress_logger.addHandler(progress_handler)
     progress_logger.setLevel(logging.INFO)
-    progress_logger.propagate = False  # Don't propagate to root logger
+    progress_logger.propagate = False
+
+    # Silence noisy third-party libraries
+    # exifread emits DEBUG for every TIFF tag in every file — not useful in logs
+    logging.getLogger("exifread").setLevel(logging.WARNING)
+    logging.getLogger("rawpy").setLevel(logging.WARNING)
 
 
 def load_config(config_path: Path) -> dict:
