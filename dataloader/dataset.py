@@ -144,11 +144,10 @@ class MultiSetDataset(Dataset):
         set_tensors = {}
         
         for set_name in set_names:
-            set_dir = group_input_dir / set_name
-            # Pass target_size to resize during loading (memory-efficient)
+            # Files live flat in the group dir, named {set_name}_{idx:03d}.png
             set_tensor = load_set_images(
-                set_dir, 
-                group_id, 
+                group_input_dir,
+                group_id,
                 set_name,
                 target_size=(height, width),
                 max_images=self.max_images_per_set,

@@ -120,12 +120,11 @@ def load_set_images(
         If directory is empty or missing, returns (0, C, H, W)
     """
     if not set_dir.exists():
-        logger.debug(f"Set directory does not exist: {set_dir} for group {group_id}")
-        # Return empty tensor - shape will be determined from target image
+        logger.debug(f"Group dir does not exist: {set_dir} for group {group_id}")
         return torch.empty((0, 3, 0, 0), dtype=torch.float32)
-    
-    # Find all PNG files and sort deterministically
-    png_files = sorted(set_dir.glob("*.png"))
+
+    # Files are flat in the group dir, named {set_name}_{idx:03d}.png
+    png_files = sorted(set_dir.glob(f"{set_name}_*.png"))
 
     # Optionally cap set size with deterministic coverage
     if max_images is not None and max_images > 0 and len(png_files) > max_images:
@@ -139,10 +138,9 @@ def load_set_images(
                 if idx not in selected_indices:
                     selected_indices.append(idx)
             png_files = [png_files[i] for i in selected_indices]
-    
+
     if not png_files:
-        logger.debug(f"Set directory is empty: {set_dir} for group {group_id}")
-        # Return empty tensor - shape will be determined from target image
+        logger.debug(f"No {set_name}_*.png files found in {set_dir} for group {group_id}")
         return torch.empty((0, 3, 0, 0), dtype=torch.float32)
     
     # Determine output dimensions

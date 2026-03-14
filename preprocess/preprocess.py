@@ -101,9 +101,10 @@ def process_group_set(
     Returns:
         Dictionary with set processing results
     """
-    set_output_dir = output_dir / set_name
-    set_output_dir.mkdir(parents=True, exist_ok=True)
-    
+    # Files land directly in the group dir, named {set_name}_{idx:03d}.png
+    # e.g. ambient_000.png, flash_000.png, lights_on_000.png
+    output_dir.mkdir(parents=True, exist_ok=True)
+
     set_result = {
         "set_name": set_name,
         "num_processed": 0,
@@ -224,8 +225,8 @@ def process_group_set(
                 result["image"] = np.clip(result["image"], 0.0, 1.0)
             
             # Write PNG immediately
-            frame_name = f"frame_{frame_idx:03d}.png"
-            output_path = set_output_dir / frame_name
+            frame_name = f"{set_name}_{frame_idx:03d}.png"
+            output_path = output_dir / frame_name
             
             success = write_png(result["image"], output_path)
             
