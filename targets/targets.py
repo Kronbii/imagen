@@ -3,8 +3,9 @@ Main orchestration for target preprocessing.
 """
 
 import logging
+import shutil
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 import numpy as np
 
 from targets.utils import load_ingest_index, ensure_output_dir, get_group_id_from_entry
@@ -21,7 +22,8 @@ def process_single_target(
     group_id: str,
     base_path: Path,
     output_dir: Path,
-    config: Dict[str, Any]
+    config: Dict[str, Any],
+    preprocess_out: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
     Process a single target JPEG.
@@ -117,7 +119,19 @@ def process_single_target(
     result["output_png_path"] = str(output_png_path)
     
     success = write_png(normalized_image, output_png_path)
-    
+
+    # Also copy target.png into the matching preprocessed-data group dir so that
+    # every group folder contains both its input frames and the ground-truth target.
+    if success and preprocess_out is not None:
+        preprocess_group_dir = preprocess_out / group_id
+        if preprocess_group_dir.is_dir():
+            dest = preprocess_group_dir / "target.png"
+            try:
+                shutil.copy2(output_png_path, dest)
+                logger.debug(f"Copied target.png → {dest}")
+            except Exception as copy_err:
+                logger.warning(f"Could not copy target to preprocessed-data dir: {copy_err}")
+
     if success:
         result["success"] = True
         result["num_processed"] = 1
@@ -150,7 +164,8 @@ def process_targets_from_ingest(
     ingest_index_path: str,
     output_root: str,
     config: Dict[str, Any],
-    workers: int = 1
+    workers: int = 1,
+    preprocess_out: Optional[Path] = None,
 ) -> None:
     """
     Main preprocessing function for targets.
@@ -208,7 +223,8 @@ def process_targets_from_ingest(
                 group_id,
                 base_path,
                 group_output_dir,
-                config
+                config,
+                preprocess_out=preprocess_out,
             )
             
             global_data["groups"].append(group_result)

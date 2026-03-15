@@ -128,7 +128,13 @@ def main() -> int:
         action="store_true",
         help="Enable verbose logging",
     )
-    
+    parser.add_argument(
+        "--preprocess-out",
+        type=Path,
+        default=None,
+        help="Path to preprocessed-data root dir; if set, target.png is also copied there alongside the input frames",
+    )
+
     args = parser.parse_args()
     
     # Setup logging
@@ -172,7 +178,8 @@ def main() -> int:
             ingest_index_path=str(args.input),
             output_root=str(args.out),
             config=targets_config,
-            workers=workers
+            workers=workers,
+            preprocess_out=args.preprocess_out,
         )
         
         progress.info("\n✅ Target preprocessing complete!")

@@ -109,6 +109,16 @@ def run(cmd: list[str], label: str) -> bool:
         return False
 
 
+def is_listing_complete(listing_out: Path) -> bool:
+    """Return True only when all three stages have written their outputs."""
+    return all([
+        (listing_out / "ingestion_index.json").exists(),
+        (listing_out / "ingestion_metadata.json").exists(),
+        (listing_out / "preprocessed-data" / "manifest.json").exists(),
+        (listing_out / "targets" / "manifest.json").exists(),
+    ])
+
+
 # ─── Per-listing pipeline ─────────────────────────────────────────────────────
 
 def run_listing(
@@ -180,16 +190,24 @@ def run_listing(
     if skip_existing and targets_manifest.exists():
         log.info("  Skipping (outputs already exist)")
     else:
-        cmd = [
-            python, "-m", "targets.cli",
-            "--input",   str(index_path),
-            "--out",     str(targets_out),
-            "--config",  str(config_path),
-            "--workers", str(workers if workers > 0 else 1),
-        ]
-        if verbose:
-            cmd.append("--verbose")
-        ok = run(cmd, f"{listing_name}/targets")
+        targets_overrides = {
+            "listing_folder_name": listing_name,
+        }
+        tmp_cfg = write_temp_config(base_config, targets_overrides)
+        try:
+            cmd = [
+                python, "-m", "targets.cli",
+                "--input",        str(index_path),
+                "--out",          str(targets_out),
+                "--config",       str(tmp_cfg),
+                "--workers",      str(workers if workers > 0 else 1),
+                "--preprocess-out", str(preprocess_out),
+            ]
+            if verbose:
+                cmd.append("--verbose")
+            ok = run(cmd, f"{listing_name}/targets")
+        finally:
+            tmp_cfg.unlink(missing_ok=True)
         if not ok:
             return False
 
@@ -216,8 +234,12 @@ def main() -> int:
                         help="Skip a stage if its output already exists")
     parser.add_argument("--listing", type=str, default=None,
                         help="Process only this one listing name (for testing)")
-    parser.add_argument("--python", type=str, default=sys.executable,
-                        help="Python executable to use (default: current interpreter)")
+    # Default to .venv in the project root if it exists and we're not already inside it
+    _script_dir = Path(__file__).parent
+    _venv_python = _script_dir / ".venv" / "bin" / "python"
+    _default_python = str(_venv_python) if _venv_python.exists() else sys.executable
+    parser.add_argument("--python", type=str, default=_default_python,
+                        help="Python executable to use (default: .venv/bin/python if present, else current interpreter)")
     args = parser.parse_args()
 
     log_file = args.out / "pipeline.log"
@@ -250,7 +272,12 @@ def main() -> int:
         log.error("No listing directories found in %s", root_dir)
         return 1
 
+    out_existed = args.out.exists()
     args.out.mkdir(parents=True, exist_ok=True)
+
+    if not args.skip_existing and out_existed:
+        args.skip_existing = True
+        log.info("Output directory already exists — resuming mode enabled (completed stages will be skipped)")
 
     # Summary tracking
     results: dict[str, bool] = {}
@@ -267,6 +294,11 @@ def main() -> int:
         log.info("━" * 60)
         log.info("[%d/%d]  %s", i, len(listings), listing)
         log.info("━" * 60)
+
+        if args.skip_existing and is_listing_complete(args.out / listing):
+            log.info("  ✅ Already complete — skipping")
+            results[listing] = True
+            continue
 
         listing_start = time.monotonic()
         ok = run_listing(

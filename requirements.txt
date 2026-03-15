@@ -1,4 +1,6 @@
-rawpy
+rawpy>=0.26.1  # 0.26.1+ ships LibRaw 0.22.0; tifffile fallback handles JXL DNGs LibRaw can't unpack
+tifffile
+imagecodecs     # provides JXL codec for tifffile (Canon EOS R5 DNG 1.7)
 numpy
 opencv-python
 pyyaml
