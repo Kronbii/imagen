@@ -1,249 +1,204 @@
-# Image Processing Pipeline
+# imagen
 
-A complete pipeline for processing real estate photography sessions, converting RAW images and final JPEGs into a structured dataset ready for machine learning.
+> **Teach a neural network to edit photos like your photographer.**
+
+`imagen` is an end-to-end ML data pipeline that ingests professional real estate photography sessions — bracketed RAW exposures + flash stacks paired with the photographer's final edited JPEGs — and produces a structured, color-accurate dataset for training an HDRNet model to replicate that editing style automatically.
+
+```
+RAW brackets + edited JPEG  ──▶  ingest  ──▶  preprocess  ──▶  targets  ──▶  HDRNet training
+     (any camera)                  ↓              ↓               ↓
+                               index.json    16-bit linear    linear sRGB
+                                             PNG frames       target PNGs
+```
+
+---
+
+## Why this exists
+
+Professional architectural photographers shoot hundreds of brackets per session: ambient exposures at −6 / −3 / 0 / +3 / +6 EV, flash fills, and lights-on stacks — then hand-blend and grade everything in post. That per-session editing style is consistent but expensive to reproduce. `imagen` captures the before/after relationship at scale and feeds it into a bilateral-grid neural network (HDRNet) so the model learns to replicate the look automatically.
+
+---
+
+---
+
+## Features
+
+- 📂 **Smart ingestion** — automatically groups RAW brackets by timestamp, detects −6/−3/0/+3/+6 EV ambient brackets, flash fills, and lights-on stacks across any listing structure
+- 🎨 **Color-accurate RAW decode** — full DNG color pipeline: OpcodeList2 polynomial linearization → WB + CameraCalibration2 → ForwardMatrix2 → Bradford D50→D65 → linear sRGB
+- 📷 **Broad camera support** — Sony ARW via rawpy/LibRaw; Canon EOS R5 DNG 1.7 (JPEG XL tiles) via tifffile + imagecodecs fallback; CR2/CR3/NEF all handled
+- 🔭 **Lens correction** — distortion, chromatic aberration, and vignetting via lensfun profiles
+- 🖼️ **16-bit linear PNG outputs** — scene-referred, no gamma, ready for training
+- ⚡ **Batch pipeline** — run all listings in one command with auto-resume on interrupt
+- 🧠 **HDRNet training** — bilateral grid network (SIGGRAPH 2017) learns the photographer's editing style from the dataset
+
+---
 
 ## Quick Start
 
-The pipeline consists of 4 sequential stages. Run them in order:
+```bash
+git clone https://github.com/Kronbii/imagen
+cd imagen
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Point `config.yaml` at your data, then run everything in one shot:
 
 ```bash
-# Stage 1: Ingestion - Organize RAW files and final JPEGs
-python ingest.py --config config.yaml
-
-# Stage 2: RAW Preprocessing - Convert and correct RAW images
-python -m preprocess.cli \
-    --input ingestion_metadata.json \
-    --out preprocessed-data \
-    --config config.yaml
-
-# Stage 3: Target Preprocessing - Process final JPEG targets
-python -m targets.cli \
-    --input ingestion_index.json \
-    --out target-data \
-    --config config.yaml
-
-# Stage 4: Data Loading - Create PyTorch Dataset (for training)
-# This is done programmatically - see dataloader module
+python pipeline.py --config config.yaml --out dataset-out/ --verbose
 ```
 
-## Pipeline Overview
-
-### Stage 1: Ingestion (`ingest.py`)
-**What it does:**
-- Scans your listing folder for RAW files (.ARW, .CR2, .CR3, .NEF, .DNG) and final JPEGs
-- Groups RAW files with their corresponding final JPEG based on timestamps
-- Detects ambient exposure brackets (5 images: -6, -3, 0, +3, +6 EV)
-- Classifies images into ambient, flash, and lights-on stacks
-- Creates an ingestion index JSON file
-
-**Input:** Listing folder with RAW files and final JPEGs  
-**Output:** `ingestion_index.json`, `ingestion_metadata.json`, `ingestion_debug.txt`
-
-**Example:**
-```bash
-python ingest.py --config config.yaml --verbose
-```
-
-**For more details:** See [doc/README_INGEST.md](doc/README_INGEST.md)
+The pipeline auto-skips completed listings, so you can safely interrupt and resume at any time.
 
 ---
 
-### Stage 2: RAW Preprocessing (`preprocess/`)
-**What it does:**
-- Decodes RAW files to linear RGB
-- Applies lens correction (distortion, chromatic aberration, vignetting)
-- Normalizes exposure across images (for ML stability - optional)
-- Saves as 16-bit PNG files
+## How it works
 
-**Note:** Normalization is available for inputs (Stage 2) but NOT for targets (Stage 3). Targets preserve exact artistic values.
-
-**Input:** Ingestion index JSON + RAW files  
-**Output:** `preprocessed-data/` directory with organized PNG files
-
-**Example:**
-```bash
-python -m preprocess.cli \
-    --input ingestion_metadata.json \
-    --out preprocessed-data \
-    --config config.yaml \
-    --verbose
-```
-
-**For more details:** See [doc/README_PREPROCESS.md](doc/README_PREPROCESS.md)
-
----
-
-### Stage 3: Target Preprocessing (`targets/`)
-**What it does:**
-- Loads final JPEG images
-- Converts to linear RGB color space (removes encoding gamma, preserves artistic edits)
-- **No normalization applied** - preserves exact artistic values in fixed display-referred scale
-- Saves as 16-bit PNG files
-
-**Important:** Targets are NOT normalized. Per-image percentile normalization alters absolute brightness and is unsuitable for final artistic ground truth. Targets represent the exact desired output appearance.
-
-**Input:** Ingestion index JSON + final JPEG files  
-**Output:** `target-data/` directory with target PNG files
-
-**Example:**
-```bash
-python -m targets.cli \
-    --input ingestion_index.json \
-    --out target-data \
-    --config config.yaml \
-    --verbose
-```
-
-**For more details:** See [doc/README_TARGETS.md](doc/README_TARGETS.md)
-
----
-
-### Stage 4: Data Loading (`dataloader/`)
-**What it does:**
-- Creates a PyTorch Dataset from preprocessed data
-- Loads images as tensors (float32, range [0, 1])
-- Handles variable-length sets (ambient, flash, lights-on)
-- Provides DataLoader for training
-
-**Input:** Ingestion index JSON + preprocessed data + target data  
-**Output:** PyTorch Dataset and DataLoader
-
-**Example:**
-```python
-from dataloader import MultiSetDataset, create_dataloader
-
-dataset = MultiSetDataset(
-    ingest_index_path="ingestion_index.json",
-    inputs_root="preprocessed-data",
-    targets_root="target-data"
-)
-
-dataloader = create_dataloader(
-    dataset=dataset,
-    batch_size=1,
-    shuffle=True,
-    num_workers=0
-)
-```
-
-**For more details:** See [doc/README_DATALOADER.md](doc/README_DATALOADER.md)
-
----
-
-## Understanding TCA/Vignetting Warnings
-
-During Stage 2 (RAW preprocessing), you may see warnings like:
+### Input structure
 
 ```
-WARNING - Found 1234 invalid values (0.15%) after TCA/vignetting correction for DSC02488.ARW
-WARNING - Replaced 1234 invalid values (0.15%) after TCA/vignetting correction
-```
-
-**These warnings are normal and expected.** Here's why:
-
-### What is TCA/Vignetting Correction?
-- **TCA (Transverse Chromatic Aberration)**: Color fringing at image edges
-- **Vignetting**: Darkening at image corners
-
-The pipeline uses lens correction profiles (via lensfun) to fix these optical imperfections.
-
-### Why Invalid Values Occur
-Lens correction uses mathematical transformations that can produce:
-- Values slightly outside the valid range (e.g., -0.001 or 1.001)
-- NaN or infinity values at extreme edges
-
-### What the Pipeline Does
-1. **Applies correction** using the lens profile
-2. **Detects invalid values** (NaN, infinity, or out-of-range)
-3. **Replaces invalid pixels** with pre-correction values
-4. **Warns you** if more than 0.1% of pixels were replaced
-
-### When to Worry
-- **< 1% invalid values**: Normal, safe to ignore
-- **1-5% invalid values**: Acceptable, minor edge artifacts
-- **> 5% invalid values**: The pipeline automatically skips TCA/vignetting correction and only applies distortion correction
-
-**Bottom line:** These warnings indicate the pipeline is working correctly and handling edge cases properly. You can safely ignore them unless the percentage is very high (>5%).
-
----
-
-## Input Structure
-
-Your input data should be organized like this:
-
-```
-data/
-└── ListingName/              # e.g., "Columbus"
-    ├── DSC02488.JPG         # Final JPEG (target image)
-    ├── DSC02488.ARW         # RAW files for this group
-    ├── DSC02489.ARW
-    ├── DSC02490.ARW
-    ├── ...
-    ├── DSC02516.JPG         # Another final JPEG
-    ├── DSC02517.ARW         # RAW files for this group
+/your/photos/
+└── ListingName/
+    ├── DSC02488.JPG        ← final edited JPEG  (the "target")
+    ├── DSC02488.ARW        ←┐
+    ├── DSC02489.ARW         │  ambient bracket  −6/−3/0/+3/+6 EV
+    ├── DSC02490.ARW         │
+    ├── DSC02491.ARW         │
+    ├── DSC02492.ARW        ←┘
+    ├── DSC02493.ARW        ←  flash exposure
+    ├── DSC02494.ARW        ←┐
+    ├── DSC02495.ARW        ←┘  lights-on stack (optional)
     └── ...
 ```
 
-### Requirements:
-- **RAW files**: `.ARW`, `.CR2`, `.CR3`, `.NEF`, or `.DNG`
-- **Final JPEGs**: `.JPG` or `.JPEG`
-- **Naming**: RAW files should have timestamps close to their corresponding final JPEG
-- **Ambient brackets**: Should be 5 consecutive RAW files with EV values: -6, -3, 0, +3, +6
+Supported RAW formats: `.ARW` `.CR2` `.CR3` `.NEF` `.DNG`
 
-### Configuration:
-Edit `config.yaml` to point to your data:
+### Output structure
 
-```yaml
-root_dir: "/path/to/your/data"
-listing_folder_name: "ListingName"
+```
+dataset-out/
+└── ListingName/
+    ├── ingestion_index.json
+    ├── ingestion_metadata.json
+    ├── preprocessed-data/
+    │   └── DSC02488/
+    │       ├── ambient_000.png   ← −6 EV, linear sRGB, 16-bit
+    │       ├── ambient_001.png   ← −3 EV
+    │       ├── ambient_002.png   ←  0 EV
+    │       ├── ambient_003.png   ← +3 EV
+    │       ├── ambient_004.png   ← +6 EV
+    │       ├── flash_000.png
+    │       ├── target.png        ← ground-truth target alongside frames
+    │       └── manifest.json
+    └── targets/
+        └── DSC02488/
+            ├── target.png        ← linearized JPEG, exact artistic values preserved
+            └── manifest.json
+```
+
+### Color pipeline (DNG 1.7 / Canon EOS R5)
+
+Canon EOS R5 DNGs from Adobe DNG Converter 16+ use JPEG XL tile compression that LibRaw cannot decode. `imagen` falls back to `tifffile` + `imagecodecs` and applies the full DNG spec §6.3 pipeline:
+
+```
+uint16 pixels
+    │
+    ▼  OpcodeList2 MapPolynomial (per-channel linearization, read from full-res sub-IFD)
+    │
+    ▼  WB = diag(1 / AsShotNeutral) × inv(CameraCalibration2)
+    │
+    ▼  ForwardMatrix2  →  XYZ D50
+    │
+    ▼  Bradford matrix  →  XYZ D65
+    │
+    ▼  IEC 61966-2-1   →  linear sRGB  float32
 ```
 
 ---
 
-## Output Structure
+## Pipeline stages
 
-After running all stages, you'll have:
+| Stage | Command | What it does |
+|-------|---------|--------------|
+| **1 · Ingest** | `python ingest.py` | Scans listing, groups brackets by timestamp, detects EV pattern, classifies ambient/flash/lights-on |
+| **2 · Preprocess** | `python -m preprocess.cli` | Decodes RAW → linear sRGB, applies lens correction, optional exposure normalization |
+| **3 · Targets** | `python -m targets.cli` | Loads final JPEGs, strips gamma, preserves artistic values, saves 16-bit linear PNG |
+| **4 · Train** | `python -m hdrnet.train` | Trains HDRNet bilateral grid model on the dataset |
 
-```
-project-root/
-├── ingestion_index.json          # Stage 1 output
-├── ingestion_metadata.json       # Stage 1 detailed metadata
-├── ingestion_debug.txt           # Stage 1 human-readable log
-│
-├── preprocessed-data/            # Stage 2 output
-│   ├── DSC02488/
-│   │   ├── ambient/
-│   │   │   ├── frame_001.png
-│   │   │   ├── frame_002.png
-│   │   │   └── ...
-│   │   ├── flash/
-│   │   │   ├── frame_001.png
-│   │   │   └── ...
-│   │   └── lights-on/            # May be empty for "lights off" groups
-│   │       └── ...
-│   ├── DSC02516/
-│   │   └── ...
-│   └── manifest.json
-│
-└── target-data/                  # Stage 3 output
-    ├── DSC02488/
-    │   ├── target.png
-    │   └── manifest.json
-    ├── DSC02516/
-    │   └── ...
-    └── manifest.json
+Or run all four for every listing at once:
+
+```bash
+python pipeline.py --config config.yaml --out dataset-out/
 ```
 
-### File Formats:
-- **All images**: 16-bit PNG, linear RGB, float32 range [0, 1]
-- **Dimensions**: May vary slightly due to lens correction (pipeline handles this automatically)
-- **Channels**: RGB (3 channels)
+Options:
+
+```
+--out PATH          Output root directory
+--skip-existing     Resume — skip already-completed stages
+--workers N         Parallel workers for preprocess/targets
+--listing NAME      Process a single listing (useful for debugging)
+--verbose           Detailed logging
+```
+
+---
+
+## Training
+
+Once the dataset is built, train HDRNet:
+
+```bash
+python -m hdrnet.train \
+    --config config.yaml \
+    --data-root dataset-out/
+```
+
+The model learns a per-pixel affine transform (via a bilateral grid) that maps the linear RAW bracket inputs to the photographer's edited output. At inference it runs in real-time.
+
+Config knobs in `config.yaml`:
+
+```yaml
+hdrnet:
+  model:
+    grid_height: 16
+    grid_width: 16
+    grid_depth: 8
+    set_encoder_type: "attention"   # handles variable-length bracket sets
+
+  training:
+    batch_size: 1
+    learning_rate: 1e-4
+    epochs: 100
+    max_dim: 512                    # resize during training; increase for GPU
+    l1_weight: 1.0
+    perceptual_weight: 0.1
+    ssim_weight: 0.1
+```
+
+---
+
+## Requirements
+
+```bash
+pip install -r requirements.txt
+```
+
+Key dependencies:
+
+| Package | Purpose |
+|---------|---------|
+| `rawpy >= 0.26.1` | RAW decode (Sony ARW, CR2, NEF, …) |
+| `tifffile` + `imagecodecs` | Canon EOS R5 DNG 1.7 / JPEG XL fallback |
+| `lensfunpy` | Lens distortion / CA / vignetting correction |
+| `torch` | PyTorch — dataset and HDRNet training |
+| `Pillow` | JPEG loading with ICC profile handling |
+| `numpy` | Array math |
 
 ---
 
 ## Validation
 
-After running the pipeline, validate everything:
+After building the dataset, check everything loaded correctly:
 
 ```bash
 python validate_pipeline.py \
@@ -253,103 +208,22 @@ python validate_pipeline.py \
     --samples 3
 ```
 
-This checks:
-- ✅ All required files exist
-- ✅ Image dimensions are consistent
-- ✅ DataLoader can load samples
-- ✅ Tensor shapes are correct
+---
+
+## Documentation
+
+Detailed docs for each stage live in `doc/`:
+
+- [doc/README_INGEST.md](doc/README_INGEST.md) — file scanning, bracket detection, grouping logic
+- [doc/README_PREPROCESS.md](doc/README_PREPROCESS.md) — RAW decode, lens correction, exposure normalization
+- [doc/README_TARGETS.md](doc/README_TARGETS.md) — JPEG linearization, ICC handling
+- [doc/README_DATALOADER.md](doc/README_DATALOADER.md) — PyTorch dataset API
+- [hdrnet/README.md](hdrnet/README.md) — HDRNet architecture walkthrough (beginner-friendly)
 
 ---
 
-## Configuration
+## References
 
-Edit `config.yaml` to customize:
-
-```yaml
-# Data paths
-root_dir: "/path/to/data"
-listing_folder_name: "Columbus"
-
-# Preprocessing options
-preprocess:
-  enabled: true
-  output_dir: "preprocessed-data"
-  workers: 1                    # 1 = sequential (memory-efficient)
-  lensfun:
-    enabled: true              # Lens correction
-  exposure_norm:
-    enabled: true
-    percentile: 99
-    target: 0.95
-
-# Target preprocessing
-# NOTE: Normalization is NOT applied to targets - they preserve exact artistic values
-targets:
-  enabled: true
-  output_dir: "target-data"
-  workers: 1
-  # Normalization disabled - targets preserve exact artistic values in fixed display-referred scale
-```
-
----
-
-## Troubleshooting
-
-### "No module named 'torch'"
-Install PyTorch:
-```bash
-pip install torch torchvision
-```
-
-### "lensfunpy not available"
-Lens correction requires `lensfunpy`. On Linux/Mac:
-```bash
-pip install lensfunpy
-```
-On Windows, lens correction will be skipped (warnings are normal).
-
-### Out of Memory (OOM) errors
-- Use `workers: 1` in config (sequential processing)
-- Process fewer samples at a time
-- Ensure you have enough RAM (large images require ~5-10GB per sample)
-
-### Missing lights-on stacks
-This is **normal** for "lights off" groups. The pipeline handles this by returning empty tensors.
-
----
-
-## Feature Documentation
-
-For detailed information about each stage:
-
-- **[Stage 1: Ingestion](doc/README_INGEST.md)** - File scanning, grouping, bracket detection
-- **[Stage 2: Preprocessing](doc/README_PREPROCESS.md)** - RAW decoding, lens correction, normalization
-- **[Stage 3: Targets](doc/README_TARGETS.md)** - JPEG processing, linearization
-- **[Stage 4: DataLoader](doc/README_DATALOADER.md)** - PyTorch Dataset creation
-
----
-
-## Requirements
-
-See `requirements.txt` for full dependencies. Key packages:
-
-- `rawpy` - RAW file decoding
-- `lensfunpy` - Lens correction (Linux/Mac)
-- `torch` - PyTorch for data loading
-- `Pillow` - Image I/O
-- `numpy` - Array operations
-
-Install all dependencies:
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## Support
-
-For issues or questions:
-1. Check the feature documentation in `doc/`
-2. Review log files: `preprocessed-data/preprocess.log`, `target-data/targets.log`
-3. Run validation: `python validate_pipeline.py`
-
+- Gharbi et al., [*Deep Bilateral Learning for Real-Time Image Enhancement*](https://groups.csail.mit.edu/graphics/hdrnet/), SIGGRAPH 2017
+- Adobe, [*Digital Negative (DNG) Specification 1.7*](https://helpx.adobe.com/content/dam/help/en/photoshop/pdf/dng_spec_1_7_0_0.pdf)
+- IEC 61966-2-1 — sRGB colour space standard
