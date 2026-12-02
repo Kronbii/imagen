@@ -324,3 +324,10 @@ preprocessed-test/
 target-data/
 *milestone*.pdf
 dataset-out/
+# Never commit trained weights, shoot data or run outputs
+*.safetensors
+*.onnx
+results/
+outputs/
+ingestion-output/
+ingestion_metadata.json

@@ -222,6 +222,12 @@ Detailed docs for each stage live in `doc/`:
 
 ---
 
+## Trained weights
+
+This repository holds the pipeline and the training code only. The models I trained
+with it, and the photography they were trained on, are not published and are not
+covered by anything in this repository.
+
 ## References
 
 - Gharbi et al., [*Deep Bilateral Learning for Real-Time Image Enhancement*](https://groups.csail.mit.edu/graphics/hdrnet/), SIGGRAPH 2017
